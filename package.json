@@ -1,5 +1,5 @@
 {
-  "name": "bezea",
+  "name": "chocotort",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start -p 3100",
     "typecheck": "tsc --noEmit",
-    "telegram:test": "node scripts/telegram-test.mjs"
+    "telegram:test": "node scripts/telegram-test.mjs",
+    "texte": "node scripts/texte.mjs",
+    "preturi": "node --experimental-strip-types --no-warnings costuri/calcul.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -4,10 +4,12 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cakeBySlug, cakes, occasions, type Occasion } from '@/data/torturi'
 import { flavours } from '@/data/gusturi'
+import { useLang } from '@/i18n/client'
 import { gsap, reduced, useGSAP } from '@/lib/gsap'
 import { cuts, roundPoly, type Pt } from '@/lib/wedge'
 import { Btn, BtnLink } from '@/components/ui/Btn'
 import { Liquid } from '@/components/ui/Liquid'
+import { Close } from '@/components/ui/icons'
 import { SplitTitle } from '@/components/ui/SplitTitle'
 import { Shelves } from './Shelves'
 import { useGlaze } from '@/components/shell/Glaze'
@@ -15,13 +17,14 @@ import s from './catalog.module.css'
 
 type Pick = Occasion | 'toate'
 const tabs: { id: Pick; name: string; line: string; cake: string; cut: string }[] = [
-  { id: 'toate', name: 'Vitrina', line: 'Gustul, greutatea și textul le alegi în pagina tortului. Prețul se schimbă pe loc.', cake: 'sfere-roz', cut: 'coboara' },
+  { id: 'toate', name: 'Vitrina', line: 'Gustul, greutatea și textul le alegi în pagina tortului. Prețul se schimbă pe loc.', cake: 'lalele', cut: 'coboara' },
   ...occasions.map((o, i) => ({ ...o, cut: ['urca', 'felie', 'coboara', 'usa', 'bloc'][i] })),
 ]
 const occOf = (v: string | null): Pick => occasions.find((o) => o.id === v)?.id ?? 'toate'
 const flOf = (v: string | null) => flavours.find((f) => f.id === v)?.id ?? 'toate'
 
 export function Catalog() {
+  const { t: tx, tn, href } = useLang()
   const q = useSearchParams()
   const [occ, setOcc] = useState<Pick>(occOf(q.get('ocazie')))
   const [fl, setFl] = useState(flOf(q.get('gust')))
@@ -40,7 +43,7 @@ export function Catalog() {
     const p = new URLSearchParams()
     if (o !== 'toate') p.set('ocazie', o)
     if (g !== 'toate') p.set('gust', g)
-    history.replaceState(null, '', `/torturi${p.size ? `?${p}` : ''}`)
+    history.replaceState(null, '', href(`/torturi${p.size ? `?${p}` : ''}`))
     // dacă ești jos în listă, începe noua listă de sus
     if (grid.current && grid.current.getBoundingClientRect().top < 60) lenis() ? lenis()!.scrollTo(grid.current, { offset: -150, duration: 0.8 }) : grid.current.scrollIntoView()
   }
@@ -59,8 +62,8 @@ export function Catalog() {
       <div className={s.top}>
         <div className={`wrap ${s.topGrid}`}>
           <div className={s.copy}>
-            <SplitTitle as="h1" key={occ} className={s.h1}>{cur.name}</SplitTitle>
-            <p key={`p${occ}`}>{cur.line}</p>
+            <SplitTitle as="h1" key={occ} className={s.h1}>{tx(cur.name)}</SplitTitle>
+            <p key={`p${occ}`}>{tx(cur.line)}</p>
           </div>
           <div className={s.right} aria-hidden="true">
             <svg viewBox="0 0 600 600"><path ref={path} d={roundPoly(cuts[cur.cut], 24)} /></svg>
@@ -72,27 +75,28 @@ export function Catalog() {
         </div>
       </div>
       <div className={s.filterBar}>
-        <Liquid className={`glass ${s.dock}`} dep={occ} hover={false} label="Ocazie">
+        <Liquid className={`glass ${s.dock}`} dep={occ} hover={false} label={tx('Ocazie')}>
           {tabs.map((t) => (
-            <button key={t.id} data-liq data-active={occ === t.id} aria-pressed={occ === t.id} onClick={() => pick(t.id, fl)}>{t.id === 'toate' ? 'Toate' : t.name}</button>
+            <button key={t.id} data-liq data-active={occ === t.id} aria-pressed={occ === t.id} onClick={() => pick(t.id, t.id === 'toate' ? 'toate' : fl)}>{tx(t.id === 'toate' ? 'Toate' : t.name)}</button>
           ))}
         </Liquid>
-        <label className={`glass ${s.sel}`}><span className="sr">Gust</span>
+        <label className={`glass ${s.sel}`}><span className="sr">{tx('Gust')}</span>
           <select value={fl} onChange={(e) => pick(occ, e.target.value)}>
-            <option value="toate">Orice gust</option>
-            {flavours.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+            <option value="toate">{tx('Orice gust')}</option>
+            {flavours.map((f) => <option key={f.id} value={f.id}>{tx(f.name)}</option>)}
           </select>
         </label>
       </div>
+      {fl !== 'toate' && <div className={s.gust}><button type="button" className="btn lumina mic" onClick={() => pick(occ, 'toate')}><span>{tx('Gust')}: {tx(flavours.find((f) => f.id === fl)!.name)}</span><Close size={16} /></button></div>}
       <div ref={grid} className={`wrap ${s.grid}`}>
         {list.length ? <Shelves cakes={list} cols={3} priority={3} /> : (
           <div className={s.empty}>
-            <p>Niciun tort din vitrină nu se potrivește. Trimite-ne o poză și îl facem după ea.</p>
-            <BtnLink href="/comanda?mod=poza">Trimite o poză</BtnLink>
-            <Btn tone="lumina" icon={false} onClick={() => pick('toate', 'toate')}>Arată toate torturile</Btn>
+            <p>{tx('Niciun tort din vitrină nu se potrivește. Trimite-ne o poză și îl facem după ea.')}</p>
+            <BtnLink href="/comanda?mod=poza">{tx('Trimite o poză')}</BtnLink>
+            <Btn tone="lumina" icon={false} onClick={() => pick('toate', 'toate')}>{tx('Arată toate torturile')}</Btn>
           </div>
         )}
-        <p className="sr" aria-live="polite">{list.length === 1 ? 'Un tort' : `${list.length} torturi`}</p>
+        <p className="sr" aria-live="polite">{tn(list.length, 'Un tort', '{n} torturi')}</p>
       </div>
     </div>
   )

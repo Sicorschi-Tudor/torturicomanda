@@ -17,15 +17,16 @@
 .note { font-size: 0.96rem; color: var(--text-2); max-width: 60ch; }
 .note a { text-decoration: underline; text-underline-offset: 3px; }
 .opt { font-weight: 400; color: var(--text-3); }
-.cal { max-width: 480px; padding: 18px; border: 1px solid var(--linie); border-radius: 24px; background: #fff; margin-bottom: 8px; }
+.cal { padding: 18px; border: 1px solid var(--linie); border-radius: 24px; background: #fff; margin-bottom: 8px; }
 .cal[data-invalid='true'] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
 .calHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .calHead strong { font-family: var(--font-titlu); font-weight: 400; font-size: 1.5rem; }
 .calHead :global(.rotund) { width: 46px; height: 46px; }
 .calWeek, .calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
 .calWeek { font-size: 0.85rem; color: var(--text-3); padding: 8px 0; }
-.calGrid button { position: relative; aspect-ratio: 1; max-height: 58px; width: 100%; border-radius: 50%; font-weight: 500; transition: background 0.2s, color 0.2s; }
-.calGrid button[data-out='true'] { opacity: 0.45; }
+.calGrid button { position: relative; justify-self: center; aspect-ratio: 1; width: min(100%, 54px); border-radius: 50%; font-weight: 500; transition: background 0.2s, color 0.2s; }
+.calGrid button[data-out='true'] { color: var(--text-2); }
+.calGrid button[data-out='true'][disabled] { opacity: 0.45; }
 .calGrid button[disabled] { color: #b8b5ae; font-weight: 400; cursor: not-allowed; }
 .calGrid button[data-today='true']::after { content: ''; position: absolute; left: 50%; bottom: 8px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
 .calGrid button[aria-pressed='true'] { background: var(--negru); color: #fff; opacity: 1; }
@@ -39,7 +40,7 @@
 .method { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .method label { position: relative; display: grid; gap: 4px; padding: 18px 56px 18px 20px; border-radius: 20px; border: 1px solid var(--linie); cursor: pointer; transition: border-color 0.25s, box-shadow 0.25s; align-content: start; }
 .method label[data-on='true'] { border-color: var(--negru); box-shadow: 0 0 0 1px var(--negru); }
-.method label:focus-within { outline: 2px solid var(--negru); outline-offset: 3px; }
+.method label:has(:focus-visible) { outline: 2px solid var(--negru); outline-offset: 3px; }
 .method i { position: absolute; right: 18px; top: 20px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #bdbab3; transition: border 0.25s; }
 .method label[data-on='true'] i { border: 7px solid var(--negru); }
 .method b { font-weight: 500; }
@@ -58,13 +59,13 @@
 .sum li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
 .sum li + li { padding-top: 20px; border-top: 1px solid var(--linie); }
 .pic { position: relative; aspect-ratio: 1; border-radius: 18px; background: #fff; border: 1px solid var(--linie); display: grid; place-items: center; overflow: hidden; align-self: start; color: var(--text-2); }
-.pic img { width: 84%; height: 84%; object-fit: contain; }
-.pic[data-photo='true'] img { width: 100%; height: 100%; object-fit: cover; }
+.pic img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; }
+.pic[data-photo='true'] img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pic em { position: absolute; right: 6px; bottom: 6px; padding: 1px 9px; border-radius: 12px; background: var(--negru); color: #fff; font-style: normal; font-weight: 500; font-size: 0.8rem; }
 .it { display: grid; gap: 2px; min-width: 0; font-size: 0.96rem; color: var(--text-2); align-content: start; overflow-wrap: anywhere; }
 .it strong { color: var(--text); font-weight: 500; font-size: 1.05rem; line-height: 1.3; }
 .itRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 4px; }
-.itRow select { border: 1px solid var(--linie); background: #fff; border-radius: 12px; padding: 8px; min-height: 40px; font-size: 0.93rem; }
+.itRow select { appearance: none; border: 1px solid var(--linie); border-radius: 14px; padding: 8px 34px 8px 14px; min-height: 44px; font-size: 0.95rem; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230b0b0c' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m1.500 1.500 5.500 5.500 5.500-5.500'/%3E%3C/svg%3E") no-repeat right 12px center / 12px, #fff; }
 .itRow b { margin-left: auto; color: var(--text); font-weight: 500; white-space: nowrap; }
 .tbd { margin-top: 6px; color: var(--text); font-weight: 500; }
 .clip { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
@@ -83,3 +84,4 @@
   .sum li { grid-template-columns: 80px minmax(0, 1fr); gap: 14px; }
   .cal { padding: 12px; }
 }
+@media (max-width: 400px) { .cal { padding: 10px 6px; } .calGrid button { aspect-ratio: auto; width: 100%; height: 44px; border-radius: 14px; } }

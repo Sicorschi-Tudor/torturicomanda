@@ -1,0 +1,5 @@
+.logo { display: inline-flex; align-items: center; gap: 13px; }
+.logo svg { width: 46px; height: 46px; flex: none; }
+.logo span { font-family: var(--font-titlu); font-size: 1.6rem; line-height: 1; letter-spacing: 0.02em; white-space: nowrap; }
+@media (max-width: 400px) { .logo { gap: 9px; } .logo svg { width: 40px; height: 40px; } .logo span { font-size: 1.3rem; } }
+@media (max-width: 345px) { .logo { gap: 7px; } .logo svg { width: 36px; height: 36px; } .logo span { font-size: 1.06rem; } }

@@ -2,9 +2,10 @@
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
+import { useLang } from '@/i18n/client'
 import { hydrate } from '@/lib/storage'
 import { useCart } from '@/store/cart'
-import { cartTotal, formatKg, formatLei, itemPrice } from '@/lib/price'
+import { cartTotal, itemPrice } from '@/lib/price'
 import { describeItem } from '@/lib/describe'
 import { Camera, Close, Minus, Plus, Trash } from '@/components/ui/icons'
 import { BtnLink } from '@/components/ui/Btn'
@@ -14,6 +15,7 @@ import s from './cart.module.css'
 export function CartDrawer() {
   const { items, open, setOpen, setQty, remove } = useCart()
   const { lenis } = useGlaze()
+  const { t, lei, kg } = useLang()
   const pathname = usePathname()
   const ref = useRef<HTMLDivElement>(null)
   const back = useRef<HTMLElement | null>(null)
@@ -46,16 +48,16 @@ export function CartDrawer() {
   return (
     <div className={s.root} data-open={open} inert={!open}>
       <div className={s.veil} onClick={() => setOpen(false)} />
-      <aside ref={ref} className={s.panel} role="dialog" aria-modal="true" aria-label="Coșul tău" data-lenis-prevent>
+      <aside ref={ref} className={s.panel} role="dialog" aria-modal="true" aria-label={t('Coșul tău')} data-lenis-prevent>
         <div className={s.head}>
-          <h2 className={s.title}>Coșul tău</h2>
-          <button className="rotund" onClick={() => setOpen(false)} aria-label="Închide coșul"><Close /></button>
+          <h2 className={s.title}>{t('Coșul tău')}</h2>
+          <button className="rotund" onClick={() => setOpen(false)} aria-label={t('Închide coșul')}><Close /></button>
         </div>
         {items.length === 0 ? (
           <div className={s.empty}>
-            <p>Încă nu ai ales nimic. Ia un tort din vitrină sau arată-ne o poză.</p>
-            <BtnLink wide href="/torturi" onClick={() => setOpen(false)}>Vezi torturile</BtnLink>
-            <BtnLink wide tone="lumina" href="/comanda?mod=poza" icon={<Camera size={20} />} onClick={() => setOpen(false)}>Trimite o poză</BtnLink>
+            <p>{t('Încă nu ai ales nimic. Ia un tort din vitrină sau arată-ne o poză.')}</p>
+            <BtnLink wide href="/torturi" onClick={() => setOpen(false)}>{t('Vezi torturile')}</BtnLink>
+            <BtnLink wide tone="lumina" href="/comanda?mod=poza" icon={<Camera size={20} />} onClick={() => setOpen(false)}>{t('Trimite o poză')}</BtnLink>
           </div>
         ) : (
           <>
@@ -66,17 +68,17 @@ export function CartDrawer() {
                   <li key={i.key} className={s.item}>
                     <div className={s.pic}>{d.image && <Image src={d.image} alt="" width={200} height={200} />}</div>
                     <div className={s.info}>
-                      <strong>{d.title}</strong>
-                      <span>{formatKg(d.weight)}, {d.flavour}</span>
+                      <strong>{t(d.title)}</strong>
+                      <span>{kg(d.weight)}, {t(d.flavour)}</span>
                       {d.message && <span>„{d.message}”</span>}
                       <div className={s.row}>
                         <div className={s.qty}>
-                          <button onClick={() => setQty(i.key, i.qty - 1)} disabled={i.qty <= 1} aria-label="Mai puțin"><Minus size={16} /></button>
+                          <button onClick={() => setQty(i.key, i.qty - 1)} disabled={i.qty <= 1} aria-label={t('Mai puțin')}><Minus size={16} /></button>
                           <b>{i.qty}</b>
-                          <button onClick={() => setQty(i.key, i.qty + 1)} aria-label="Mai mult"><Plus size={16} /></button>
+                          <button onClick={() => setQty(i.key, i.qty + 1)} aria-label={t('Mai mult')}><Plus size={16} /></button>
                         </div>
-                        <b className={s.price}>{formatLei(itemPrice(i) * i.qty)}</b>
-                        <button className={s.del} onClick={() => remove(i.key)} aria-label={`Scoate ${d.title}`}><Trash size={18} /></button>
+                        <b className={s.price}>{lei(itemPrice(i) * i.qty)}</b>
+                        <button className={s.del} onClick={() => { remove(i.key); requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })) }} aria-label={t('Scoate {name}', { name: t(d.title) })}><Trash size={18} /></button>
                       </div>
                     </div>
                   </li>
@@ -84,9 +86,9 @@ export function CartDrawer() {
               })}
             </ul>
             <div className={s.foot}>
-              <div className={s.total}><span>Total estimativ</span><b>{formatLei(cartTotal(items))}</b></div>
-              <BtnLink wide href="/comanda" onClick={() => setOpen(false)}>Lasă precomanda</BtnLink>
-              <p>Plătești la ridicare sau la livrare. Te sunăm să confirmăm.</p>
+              <div className={s.total}><span>{t('Total estimativ')}</span><b>{lei(cartTotal(items))}</b></div>
+              <BtnLink wide href="/comanda" onClick={() => setOpen(false)}>{t('Lasă precomanda')}</BtnLink>
+              <p>{t('Plătești la ridicare sau la livrare. Te sunăm să confirmăm.')}</p>
             </div>
           </>
         )}

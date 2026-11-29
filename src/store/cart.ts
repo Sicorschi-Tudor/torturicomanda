@@ -45,7 +45,7 @@ export const useCart = create<CartState>()(
       clear: () => set({ items: [] }),
     }),
     {
-      name: 'bezea-cos', version: 2, storage: local, partialize: (s) => ({ items: s.items }), skipHydration: true,
+      name: 'chocotort-cos', version: 2, storage: local, partialize: (s) => ({ items: s.items }), skipHydration: true,
       migrate: (p) => p as { items: CartItem[] },
       merge: (p, c) => ({ ...c, items: valid((p as { items?: unknown })?.items) }),
     },

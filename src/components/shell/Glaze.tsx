@@ -4,6 +4,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import Lenis from 'lenis'
 import { createContext, useCallback, useContext, useEffect, useRef, type ComponentProps } from 'react'
 import { site } from '@/config/site'
+import { localPath } from '@/i18n'
+import { useLang } from '@/i18n/client'
 import { ScrollTrigger, gsap, reduced } from '@/lib/gsap'
 import s from './glaze.module.css'
 
@@ -34,6 +36,7 @@ function panel(l: number, r: number, mode: 'cover' | 'reveal') {
 }
 
 export function GlazeProvider({ children }: { children: React.ReactNode }) {
+  const { lang } = useLang()
   const router = useRouter()
   const pathname = usePathname()
   const a = useRef<SVGPathElement>(null)
@@ -42,6 +45,8 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
   const word = useRef<HTMLSpanElement>(null)
   const busy = useRef(false)
   const pending = useRef<string | null>(null)
+  const queued = useRef<string | null>(null)
+  const goRef = useRef<(href: string) => void>(() => {})
   const lenis = useRef<Lenis | null>(null)
   const first = useRef(true)
 
@@ -70,20 +75,34 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
     run('reveal', () => {
       root.current!.style.visibility = 'hidden'
       busy.current = false
+      const q = queued.current
+      queued.current = null
+      if (q) goRef.current(q)
     })
   }, [run])
 
-  const go = useCallback((href: string) => {
-    if (busy.current) return
+  const go = useCallback((to: string) => {
+    const href = localPath(lang, to)
     const url = new URL(href, location.href)
     if (url.pathname === location.pathname) {
+      // meniul deschis oprește derularea; o pornim înainte de a pleca spre secțiune
+      lenis.current?.start()
       if (url.hash) {
         const t = document.querySelector(url.hash)
-        if (t) lenis.current ? lenis.current.scrollTo(t as HTMLElement, { offset: -70, duration: 1.3 }) : t.scrollIntoView()
-      } else if (url.search !== location.search) router.push(href)
+        if (t) {
+          lenis.current ? lenis.current.scrollTo(t as HTMLElement, { offset: -70, duration: 1.3 }) : t.scrollIntoView()
+          history.replaceState(null, '', href)
+          requestAnimationFrame(() => { t.setAttribute('tabindex', '-1'); (t as HTMLElement).focus({ preventScroll: true }) })
+        }
+      } else if (url.search !== location.search) {
+        router.push(href, { scroll: false })
+        lenis.current ? lenis.current.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0)
+      }
       else lenis.current ? lenis.current.scrollTo(0, { duration: 1.2 }) : scrollTo(0, 0)
       return
     }
+    // apăsat în timpul unei tranziții: pleacă imediat ce se termină
+    if (busy.current) { queued.current = href; return }
     if (reduced()) {
       router.push(href)
       return
@@ -97,7 +116,8 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
       // dacă pagina întârzie mult, nu rămânem blocați sub glazură
       gsap.delayedCall(6, () => { if (pending.current) { pending.current = null; reveal() } })
     })
-  }, [reveal, router, run])
+  }, [lang, reveal, router, run])
+  goRef.current = go
 
   useEffect(() => {
     if (reduced()) {
@@ -121,6 +141,12 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (first.current) {
       first.current = false
+      // după schimbarea limbii, rămâi în același loc din pagină
+      try {
+        const y = Number(sessionStorage.getItem('chocotort-y'))
+        sessionStorage.removeItem('chocotort-y')
+        if (y > 0 && !location.hash) [0, 350].forEach((d) => setTimeout(() => (lenis.current ? lenis.current.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y)), d))
+      } catch {}
       if (!reduced()) {
         busy.current = true
         reveal()
@@ -166,11 +192,13 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
 }
 
 type TLinkProps = ComponentProps<typeof Link> & { href: string }
+/** Legătură internă: păstrează limba și pleacă prin tranziție. */
 export function TLink({ href, onClick, ...rest }: TLinkProps) {
   const { go } = useGlaze()
+  const { href: local } = useLang()
   return (
     <Link
-      href={href}
+      href={local(href)}
       onClick={(e) => {
         onClick?.(e)
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return

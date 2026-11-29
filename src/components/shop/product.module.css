@@ -5,7 +5,8 @@
 .shape { position: absolute; left: 22%; right: -2%; top: 2%; bottom: 0; }
 .shape svg { width: 100%; height: 100%; overflow: visible; }
 .shape path { fill: #161617; }
-.tilt { position: absolute; left: -3%; right: 19%; top: 8%; bottom: 4.6%; transform-origin: 50% 100%; pointer-events: none; }
+.shape[data-light='true'] path { fill: #dedcd7; }
+.tilt { position: absolute; left: 1%; right: 17%; top: 10%; bottom: 5.5%; transform-origin: 50% 100%; pointer-events: none; }
 .scale, .drop { width: 100%; height: 100%; transform-origin: 50% 100%; }
 .drop { position: relative; display: flex; align-items: flex-end; justify-content: center; }
 .drop::after { content: ''; position: absolute; left: 27%; right: 27%; bottom: -2.4%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 8, 8, 0.5), transparent); z-index: -1; }
@@ -18,7 +19,7 @@
 .seal span { display: grid; justify-items: center; line-height: 1; }
 .seal b { font-family: var(--font-titlu); font-weight: 400; font-size: clamp(1.7rem, 2.4vw, 2.3rem); }
 .seal small { font-size: 0.82rem; color: var(--text-2); margin-top: 4px; }
-.nav { position: absolute; z-index: 4; left: 0; bottom: 0; display: flex; gap: 10px; }
+.nav { position: absolute; z-index: 4; left: 0; top: 0; display: flex; gap: 10px; }
 
 .panel { display: grid; gap: 24px; min-width: 0; }
 .panel h1 { font-size: clamp(2.6rem, 4.7vw, 4.6rem); margin: -4px 0 -6px; }
@@ -35,7 +36,7 @@
 .flav label[data-on='true'] { border-color: var(--negru); box-shadow: 0 0 0 1px var(--negru); }
 .flav label[data-on='true'] .fpic img { transform: scale(1.1) rotate(-3deg); }
 @media (hover: hover) { .flav label:hover .fpic img { transform: scale(1.08); } }
-.flav label:focus-within, .wts label:focus-within { outline: 2px solid var(--negru); outline-offset: 3px; }
+.flav label:has(:focus-visible), .wts label:has(:focus-visible) { outline: 2px solid var(--negru); outline-offset: 3px; }
 .short { margin-top: 10px; font-size: 0.95rem; color: var(--text-2); animation: scurt 0.5s var(--ease); }
 @keyframes scurt { from { opacity: 0; transform: translateY(8px); } }
 /* control segmentat, ca în iOS */
@@ -81,7 +82,7 @@
   .flav { gap: 8px; } .flav label { padding: 8px 6px 11px; border-radius: 18px; } .flav b { font-size: 0.87rem; }
   .fpic, .fpic img { height: 64px; }
   .facts { grid-template-columns: 1fr; row-gap: 20px; } .facts div { padding-top: 18px; }
-  .sticky { position: fixed; z-index: 85; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 7px 7px 7px 24px; border-radius: 36px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.64)); }
+  .sticky { position: fixed; z-index: 85; left: 12px; right: 12px; bottom: calc(106px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 7px 7px 7px 24px; border-radius: 36px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.64)); }
   .sticky > span { display: grid; line-height: 1.25; min-width: 0; margin-right: auto; }
   .sticky small { font-size: 0.8rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sticky b { font-weight: 600; font-size: 1.12rem; }

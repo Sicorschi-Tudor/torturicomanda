@@ -2,5 +2,5 @@ import type { MetadataRoute } from 'next'
 import { site } from '@/config/site'
 
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/comanda'] }, sitemap: `${site.url}/sitemap.xml` }
+  return { rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/comanda', '/ru/comanda'] }, sitemap: `${site.url}/sitemap.xml` }
 }

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { useBarePath, useLang } from '@/i18n/client'
 import { site } from '@/config/site'
 import { useCart } from '@/store/cart'
 import { gsap, reduced } from '@/lib/gsap'
@@ -8,11 +8,13 @@ import { Liquid } from '@/components/ui/Liquid'
 import { Logo } from '@/components/ui/Logo'
 import { Bag, Phone } from '@/components/ui/icons'
 import { TLink, useGlaze } from './Glaze'
+import { Limba } from './Limba'
 import { nav } from './nav'
 import s from './header.module.css'
 
 export function Header() {
-  const pathname = usePathname()
+  const pathname = useBarePath()
+  const { t, tn } = useLang()
   const { lenis } = useGlaze()
   const items = useCart((c) => c.items)
   const setOpen = useCart((c) => c.setOpen)
@@ -26,13 +28,15 @@ export function Header() {
   const onHero = pathname === '/'
   const [menu, setMenu] = useState(false)
   const badge = useRef<HTMLSpanElement>(null)
+  const burger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     let last = scrollY
     const on = () => {
       const y = scrollY
       setSolid(y > 60)
-      if (y < 500 || y < last - 3) setHidden(false)
+      // pe telefon și tabletă bara rămâne mereu la vedere
+      if (innerWidth <= 1080 || y < 500 || y < last - 3) setHidden(false)
       else if (y > last + 3) setHidden(true)
       last = y
       // peste secțiunile negre, bara devine sticlă închisă
@@ -55,7 +59,12 @@ export function Header() {
   useEffect(() => {
     if (menu) lenis()?.stop()
     else lenis()?.start()
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
+    document.querySelectorAll<HTMLElement>('main, footer').forEach((e) => { e.inert = menu })
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !menu) return
+      setMenu(false)
+      burger.current?.focus()
+    }
     addEventListener('keydown', esc)
     return () => removeEventListener('keydown', esc)
   }, [menu, lenis])
@@ -64,33 +73,34 @@ export function Header() {
     <>
       <header className={s.header} data-tone={onHero && !solid ? 'alb' : dark ? 'noapte' : 'negru'} data-solid={solid} data-hidden={hidden && !menu} data-menu={menu}>
         <div className={s.bar}>
-          <TLink href="/" className={s.logo} aria-label={`${site.name}, pagina principală`}><Logo /></TLink>
-          <Liquid as="nav" className={s.nav} label="Navigare principală" dep={pathname}>
+          <TLink href="/" className={s.logo} aria-label={t('{name}, pagina principală', { name: site.name })}><Logo /></TLink>
+          <Liquid as="nav" className={s.nav} label={t('Navigare principală')} dep={pathname}>
             {nav.map((n) => (
-              <TLink key={n.href} href={n.href} data-liq data-active={pathname === n.href || (n.href === '/torturi' && pathname.startsWith('/torturi'))}>{n.label}</TLink>
+              <TLink key={n.href} href={n.href} data-liq data-active={pathname === n.href || (n.href === '/torturi' && pathname.startsWith('/torturi'))}>{t(n.label)}</TLink>
             ))}
           </Liquid>
           <div className={s.right}>
-            <a className={s.ico} href={`tel:${site.phoneRaw}`} aria-label={`Sună la ${site.phone}`}><Phone size={21} /></a>
-            <button className={s.ico} data-cart-button onClick={() => setOpen(true)} aria-label={count ? `Coș, ${count} ${count === 1 ? 'tort' : 'torturi'}` : 'Coș gol'}>
+            <Limba />
+            <a className={s.ico} href={`tel:${site.phoneRaw}`} aria-label={t('Sună la {tel}', { tel: site.phone })}><Phone size={21} /></a>
+            <button className={`${s.ico} ${s.cos}`} data-cart-button onClick={() => setOpen(true)} aria-label={count ? tn(count, 'Coș, un tort', 'Coș, {n} torturi') : t('Coș gol')}>
               <Bag size={22} />
               {count > 0 && <span ref={badge} className={s.badge}>{count}</span>}
             </button>
-            <button className={s.burger} aria-expanded={menu} aria-controls="meniu" onClick={() => setMenu(!menu)} aria-label={menu ? 'Închide meniul' : 'Deschide meniul'}>
+            <button ref={burger} className={s.burger} aria-expanded={menu} aria-controls="meniu" onClick={() => setMenu(!menu)} aria-label={menu ? t('Închide meniul') : t('Deschide meniul')}>
               <i /><i />
             </button>
           </div>
         </div>
       </header>
-      <div id="meniu" className={s.menu} data-open={menu} inert={!menu}>
-        <nav aria-label="Navigare mobil">
+      <div id="meniu" className={s.menu} data-open={menu} inert={!menu} data-lenis-prevent>
+        <nav aria-label={t('Navigare mobil')}>
           {nav.map((n, i) => (
-            <TLink key={n.href} href={n.href} onClick={() => setMenu(false)} style={{ '--i': i } as React.CSSProperties}>{n.label}</TLink>
+            <TLink key={n.href} href={n.href} onClick={() => setMenu(false)} style={{ '--i': i } as React.CSSProperties}>{t(n.label)}</TLink>
           ))}
         </nav>
         <div className={s.menuFoot}>
           <a href={`tel:${site.phoneRaw}`}>{site.phone}</a>
-          <span>{site.address}</span>
+          <span>{t(site.address)}</span>
         </div>
       </div>
     </>

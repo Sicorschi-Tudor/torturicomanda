@@ -1,8 +1,7 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { site } from '@/config/site'
-import { formatDate } from '@/lib/dates'
-import { formatLei } from '@/lib/price'
+import { useLang } from '@/i18n/client'
 import { gsap, reduced } from '@/lib/gsap'
 import type { OrderForm } from '@/lib/types'
 import { BtnLink } from '@/components/ui/Btn'
@@ -12,6 +11,7 @@ import s from './done.module.css'
 export type DoneProps = { id: string; total: number; form: OrderForm; request: boolean; photos: string[] }
 
 export function Done({ id, total, form, request, photos }: DoneProps) {
+  const { t, lei, date } = useLang()
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     root.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
@@ -33,22 +33,22 @@ export function Done({ id, total, form, request, photos }: DoneProps) {
         <circle data-disc cx="52" cy="52" r="38" fill="var(--negru)" />
         <path data-tick d="m36 53 11 11 22-24" stroke="#fff" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="60" />
       </svg>
-      <h1 data-l tabIndex={-1}>Precomanda a plecat</h1>
-      <p data-l className={s.lead}>{form.firstName}, te sunăm la {form.phone} ca să confirmăm detaliile și prețul final.</p>
+      <h1 data-l tabIndex={-1}>{t('Precomanda a fost trimisă')}</h1>
+      <p data-l className={s.lead}>{t('{name}, te sunăm la {tel} ca să confirmăm detaliile și prețul final.', { name: form.firstName, tel: form.phone })}</p>
       {photos.length > 0 && (
-        <ul className={s.photos} aria-label={photos.length === 1 ? 'Poza atașată' : 'Pozele atașate'}>
+        <ul className={s.photos} aria-label={t('Pozele atașate')}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {photos.map((p, i) => <li key={i} data-ph><img src={p} alt={`Poza ${i + 1}, cum ajunge la cofetar`} /></li>)}
+          {photos.map((p, i) => <li key={i} data-ph><img src={p} alt={t('Poza {n}, cum ajunge la cofetar', { n: i + 1 })} /></li>)}
         </ul>
       )}
       <dl data-l>
-        <div><dt>Număr</dt><dd>{id}</dd></div>
-        <div><dt>Pentru</dt><dd>{formatDate(form.date)}, {form.slot}</dd></div>
-        <div><dt>Cum</dt><dd>{form.method === 'livrare' ? `Livrare, ${form.address}` : `Ridicare, ${site.address}`}</dd></div>
-        {total > 0 && <div><dt>{request ? 'Din vitrină' : 'Total estimativ'}</dt><dd>{formatLei(total)}</dd></div>}
-        {request && <div><dt>Tort după poză</dt><dd>Prețul ți-l spunem la telefon</dd></div>}
+        <div><dt>{t('Număr')}</dt><dd>{id}</dd></div>
+        <div><dt>{t('Pentru')}</dt><dd>{date(form.date)}, {form.slot}</dd></div>
+        <div><dt>{t('Cum')}</dt><dd>{form.method === 'livrare' ? t('Livrare, {a}', { a: form.address }) : t('Ridicare, {a}', { a: t(site.address) })}</dd></div>
+        {total > 0 && <div><dt>{request ? t('Din vitrină') : t('Total estimativ')}</dt><dd>{lei(total)}</dd></div>}
+        {request && <div><dt>{t('Tort după poză')}</dt><dd>{t('Prețul ți-l spunem la telefon')}</dd></div>}
       </dl>
-      <div data-l className={s.cta}><BtnLink href="/">Înapoi la început</BtnLink><a className="btn lumina" href={`tel:${site.phoneRaw}`}><Phone size={19} /><span>Sună-ne</span></a></div>
+      <div data-l className={s.cta}><BtnLink href="/">{t('Înapoi la început')}</BtnLink><a className="btn lumina" href={`tel:${site.phoneRaw}`}><Phone size={19} /><span>{t('Sună-ne')}</span></a></div>
     </div>
   )
 }

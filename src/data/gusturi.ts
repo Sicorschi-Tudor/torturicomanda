@@ -3,7 +3,6 @@ export type Flavour = {
   name: string
   short: string
   story: string
-  pricePerKg: number
   ingredients: string[]
   allergens: string[]
   image: string
@@ -19,8 +18,7 @@ export const flavours: Flavour[] = [
     name: 'Red Velvet',
     short: 'Blat roșu catifelat, cremă de brânză, zmeură',
     story:
-      'Blat umed cu puțin cacao și lapte bătut, cremă de brânză care taie din dulce și un strat subțire de zmeură.',
-    pricePerKg: 590,
+      'Blat umed cu puțină cacao și lapte bătut, cremă de brânză care taie din dulce și un strat subțire de zmeură.',
     ingredients: ['blat red velvet cu cacao', 'cremă de brânză', 'piure de zmeură', 'vanilie'],
     allergens: ['gluten', 'ouă', 'lactate'],
     image: '/torturi/felie-red-velvet.webp', w: 1500, h: 1178,
@@ -32,7 +30,6 @@ export const flavours: Flavour[] = [
     short: 'Ciocolată, caramel sărat, arahide prăjite',
     story:
       'Blat de ciocolată, caramel cu un vârf de sare și arahide prăjite care rămân crocante.',
-    pricePerKg: 570,
     ingredients: ['blat de ciocolată', 'caramel sărat', 'arahide prăjite', 'cremă mascarpone'],
     allergens: ['gluten', 'ouă', 'lactate', 'arahide'],
     image: '/torturi/felie-snickers.webp', w: 1339, h: 1101,
@@ -44,7 +41,6 @@ export const flavours: Flavour[] = [
     short: 'Pandișpan de vanilie, mascarpone, căpșuni',
     story:
       'Pandișpan pufos însiropat, cremă ușoară de mascarpone și căpșuni, proaspete în sezon, confit în restul anului.',
-    pricePerKg: 540,
     ingredients: ['pandișpan de vanilie', 'cremă mascarpone', 'căpșuni', 'frișcă naturală'],
     allergens: ['gluten', 'ouă', 'lactate'],
     image: '/torturi/felie-vanilie-capsuni.webp', w: 1222, h: 1047,
@@ -56,7 +52,6 @@ export const flavours: Flavour[] = [
     short: 'Ciocolată, cremă de brânză, biscuiți Oreo',
     story:
       'Cremă de brânză cu biscuiți zdrobiți chiar înainte de asamblare, ca să se simtă când muști, nu doar la gust.',
-    pricePerKg: 560,
     ingredients: ['blat de ciocolată', 'cremă de brânză', 'biscuiți Oreo', 'ganache'],
     allergens: ['gluten', 'ouă', 'lactate', 'soia'],
     image: '/torturi/felie-oreo.webp', w: 1196, h: 1500,
@@ -68,7 +63,6 @@ export const flavours: Flavour[] = [
     short: 'Foi de miere, cremă de smântână, nuci',
     story:
       'Foi subțiri cu miere și cremă de smântână. Stă o noapte la rece, ca foile să devină fragede.',
-    pricePerKg: 480,
     ingredients: ['foi cu miere', 'cremă de smântână', 'nuci', 'unt'],
     allergens: ['gluten', 'ouă', 'lactate', 'nuci'],
     image: '/torturi/felie-medovik.webp', w: 1500, h: 966,
@@ -80,7 +74,6 @@ export const flavours: Flavour[] = [
     short: 'Blat de vanilie, mousse de mango, maracuja',
     story:
       'Mousse de mango copt și un miez de maracuja, acru cât trebuie. Bun pentru cine nu vrea un tort prea dulce.',
-    pricePerKg: 680,
     ingredients: ['blat de vanilie', 'mousse de mango', 'confit de maracuja', 'mascarpone'],
     allergens: ['gluten', 'ouă', 'lactate'],
     image: '/torturi/felie-mango-maracuja.webp', w: 1388, h: 1381,
@@ -92,7 +85,6 @@ export const flavours: Flavour[] = [
     short: 'Cocos, migdale, ciocolată albă',
     story:
       'Blat alb cu cocos, cremă de ciocolată albă și fulgi de migdale prăjiți. Alb pe dinăuntru, alb pe dinafară.',
-    pricePerKg: 650,
     ingredients: ['blat cu cocos', 'cremă de ciocolată albă', 'migdale', 'fulgi de cocos'],
     allergens: ['gluten', 'ouă', 'lactate', 'migdale'],
     image: '/torturi/felie-raffaello.webp', w: 1480, h: 1413,

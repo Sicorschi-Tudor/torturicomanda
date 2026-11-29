@@ -8,7 +8,6 @@
 .name { font-family: var(--font-titlu); font-size: clamp(1.9rem, 3.5vw, 3.3rem); line-height: 1.05; letter-spacing: -0.01em; color: #8d8a83; transition: color 0.4s; }
 .more { display: flex; align-items: center; gap: 20px; }
 .more em { font-style: normal; color: var(--text-2); white-space: nowrap; opacity: 0; transform: translateX(14px); transition: opacity 0.4s, transform 0.6s var(--ease); }
-.thumb { display: none; }
 .go { width: 50px; height: 50px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--linie); transition: background 0.4s, color 0.4s, border-color 0.4s, transform 0.6s var(--ease); }
 .list li[data-on='true'] .name { color: var(--text); }
 .list li[data-on='true'] .row { padding-left: clamp(0px, 1.4vw, 22px); }
@@ -24,14 +23,17 @@
 .note { position: absolute; left: 6.6%; right: 4%; bottom: 0; color: var(--text-2); animation: note 0.8s var(--ease); }
 @keyframes note { from { opacity: 0; transform: translateY(12px); } }
 @media (max-width: 900px) {
-  .grid { grid-template-columns: 1fr; }
-  .right { display: none; }
-  .thumb { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 22px; background: var(--gri-2); overflow: hidden; }
-  .thumb img { width: 84%; height: 84%; object-fit: contain; }
-  .row { min-height: 104px; }
-  .name, .list li[data-on='true'] .name { color: var(--text); }
-  .more { gap: 12px; }
-  .more em { display: none; }
-  .go, .list li[data-on='true'] .go { width: 44px; height: 44px; background: none; color: var(--text); border-color: var(--linie); transform: none; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .left { display: contents; }
+  .title { order: -2; margin-bottom: 18px; }
+  .right { order: -1; justify-self: center; max-width: min(84vw, 440px); aspect-ratio: 1; margin-bottom: 84px; }
+  .cake { left: -3%; right: 14%; top: 10%; bottom: 4%; }
+  .note { left: 0; right: 0; top: calc(100% + 4px); bottom: auto; text-align: center; text-wrap: balance; line-height: 1.5; }
+  .row { min-height: 88px; }
+  .name { color: #77746d; white-space: nowrap; }
+  .more { gap: 14px; }
+  .more em { display: inline; font-size: 0.92rem; }
   .list li[data-on='true'] .row { padding-left: 0; }
 }
+@media (max-width: 370px) { .more em { display: none; } }
+@media (max-height: 560px) and (orientation: landscape) { .right { max-width: 300px; } }

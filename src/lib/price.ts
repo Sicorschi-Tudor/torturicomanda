@@ -1,20 +1,20 @@
-import { flavourById } from '@/data/gusturi'
+import { kg, lei } from '@/i18n'
+import { perKg, prices } from '@/data/preturi'
 import { cakeBySlug } from '@/data/torturi'
 import type { CartItem } from './types'
 
-const round5 = (n: number) => Math.round(n / 5) * 5
-
 export function catalogPrice(slug: string, weight: number, flavour: string): number {
-  const cake = cakeBySlug[slug]
-  if (!cake) return 0
-  const fl = flavourById[flavour] ?? flavourById[cake.flavours[0]]
-  return round5(weight * (fl.pricePerKg + cake.decorPerKg) + cake.decorFixed)
+  return prices[slug]?.[weight]?.[flavour] ?? 0
 }
 
+/** cel mai mic preț al tortului, la greutatea cea mai mică */
 export function catalogFrom(slug: string): number {
   const cake = cakeBySlug[slug]
   return Math.min(...cake.flavours.map((f) => catalogPrice(slug, cake.weights[0], f)))
 }
+
+/** un tort simplu, fără decor modelat, cu acest gust */
+export const flavourPerKg = (id: string): number => perKg[id]
 
 export const itemPrice = (i: CartItem): number => catalogPrice(i.slug, i.weight, i.flavour)
 
@@ -30,11 +30,6 @@ export function leadDays(items: CartItem[], request = false): number {
   return d
 }
 
-export function formatLei(n: number) {
-  return `${n.toLocaleString('ro-RO').replace(/\./g, ' ')} lei`
-}
-export function formatKg(n: number) {
-  return n < 1 ? `${n * 1000} g` : `${String(n).replace('.', ',')} kg`
-}
-/** ~140 g la o porție */
-export const portions = (kg: number) => Math.round(kg / 0.14)
+/** formele românești, pentru mesajele către echipă; pe site se folosesc cele din useLang() */
+export const formatLei = (n: number) => lei('ro', n)
+export const formatKg = (n: number) => kg('ro', n)

@@ -3,7 +3,8 @@ import { gsap, reduced } from './gsap'
 
 /** Tortul zboară în coș. */
 export function flyToCart(src: HTMLElement | null) {
-  const target = document.querySelector<HTMLElement>('[data-cart-button]')
+  // pe telefon coșul e în bara de jos
+  const target = [...document.querySelectorAll<HTMLElement>('[data-cart-button]')].find((x) => x.offsetWidth > 0)
   if (!src || !target || reduced()) return
   const a = src.getBoundingClientRect(), b = target.getBoundingClientRect()
   if (!a.width) return

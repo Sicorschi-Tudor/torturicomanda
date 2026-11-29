@@ -13,7 +13,7 @@ export function Shelves({ cakes, cols = 3, priority = 0 }: { cakes: Cake[]; cols
     gsap.set(cards, { y: 70, opacity: 0 })
     cards.forEach((c) => gsap.set(c.querySelector('[data-cake] img'), { y: 46, scale: 0.86, transformOrigin: '50% 100%' }))
     ScrollTrigger.batch(cards, {
-      start: 'top 92%', once: true,
+      start: 'top-=70 98%', once: true,
       onEnter: (els) => els.forEach((el, i) => {
         gsap.timeline({ delay: i * 0.09 })
           .to(el, { y: 0, opacity: 1, duration: 1, ease: 'expo.out', clearProps: 'transform,opacity' })

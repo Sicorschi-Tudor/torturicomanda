@@ -18,7 +18,11 @@ export class Once<T> {
     const entry = { at: now, hash, result }
     this.seen.set(key, entry)
     // o încercare nereușită se poate repeta
-    result.catch(() => { if (this.seen.get(key) === entry) this.seen.delete(key) })
+    result.catch(() => {
+      if (this.seen.get(key) !== entry) return
+      if (old) this.seen.set(key, old)
+      else this.seen.delete(key)
+    })
     return result
   }
 }

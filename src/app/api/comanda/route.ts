@@ -5,9 +5,11 @@ import { flavourById } from '@/data/gusturi'
 import { cakeBySlug } from '@/data/torturi'
 import { MAX_BODY } from '@/data/cerere'
 import { readJson } from '@/lib/body'
-import { formatDate, isSelectable, parseISO, slotsFor } from '@/lib/dates'
+import { colorName } from '@/lib/culori'
+import { longDate, portionsText } from '@/i18n'
+import { isSelectable, parseISO, slotsFor, todayInChisinau } from '@/lib/dates'
 import { Once } from '@/lib/once'
-import { cartTotal, formatKg, formatLei, itemPrice, leadDays, portions } from '@/lib/price'
+import { cartTotal, formatKg, formatLei, itemPrice, leadDays } from '@/lib/price'
 import { ipOf, limited } from '@/lib/ratelimit'
 import { cleanItems, cleanPhotos, cleanRequest } from '@/lib/sanitize'
 import { esc, notify, sendPhotos, telegramReady, type Photo } from '@/lib/telegram'
@@ -19,6 +21,11 @@ export const maxDuration = 60
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status })
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+/** „peste 8 zile”, ca să se vadă dintr-o privire cât de grabnic e */
+const inDays = (iso: string) => {
+  const n = Math.round((parseISO(iso).getTime() - todayInChisinau().getTime()) / 86_400_000)
+  return n <= 1 ? 'mâine' : `peste ${n} ${n >= 20 ? 'de zile' : 'zile'}`
+}
 const orders = new Once<{ id: string; total: number }>()
 
 export async function POST(req: Request) {
@@ -59,7 +66,8 @@ export async function POST(req: Request) {
 
   const phone = normalizePhone(form.phone)!
   const ref = /^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(str(body.ref, 40)) ? str(body.ref, 40) : crypto.randomUUID()
-  const id = `BZ-${form.date.slice(8)}${form.date.slice(5, 7)}-${ref.slice(0, 4).toUpperCase()}`
+  // numărul vine din încercare, nu din zi: rămâne același și dacă clientul schimbă ziua
+  const id = `CT-${ref.slice(0, 6).toUpperCase()}`
   const total = cartTotal(items)
   const hash = createHash('sha256').update(JSON.stringify([form, items, request])).update(Buffer.concat(userPhotos)).digest('hex')
 
@@ -74,31 +82,40 @@ export async function POST(req: Request) {
         '',
         `👤 <b>${esc(form.firstName)} ${esc(form.lastName)}</b>`,
         `📞 ${phone}`,
-        `📅 <b>${formatDate(form.date)}</b>, ${esc(form.slot)}`,
+        `📅 <b>${longDate('ro', form.date)}</b>, ${esc(form.slot)} (${inDays(form.date)})`,
         form.method === 'livrare' ? `🚗 Livrare: ${esc(form.address)}` : '🏠 Ridicare din atelier',
       ]
+      if (body.lang === 'ru') lines.push('🌐 Comandă făcută în rusă: vorbește cu clientul în rusă')
       if (form.notes) lines.push(`💬 ${esc(form.notes)}`)
       if (n0) lines.push(`📎 ${n0 === 1 ? 'O poză de la client, mai jos' : `${n0} poze de la client, mai jos`}`)
       if (request) {
         lines.push('', '🖼 <b>Tort după poza clientului</b>')
-        if (request.notes.length) {
-          lines.push('Ce vrea altfel (numerele sunt pe poză):')
-          for (const k of request.notes) lines.push(`   ${k.n}. ${k.text ? esc(k.text) : 'fără explicație, întreabă-l'}${n0 > 1 ? ` (poza ${k.photo})` : ''}`)
-        }
-        if (request.text) lines.push(`   Text pe tort: „${esc(request.text)}”`)
-        if (request.colors.length) lines.push(`   Culori: ${request.colors.join(', ')} (sunt și pe poză, în colț)`)
         lines.push(
-          `   Greutate: ${request.weight ? `${formatKg(Number(request.weight))}, ${portions(Number(request.weight))} porții` : 'vrea sfat'}`,
-          `   Gust: ${request.flavour ? flavourById[request.flavour].name : 'vrea sfat'}`,
-          '   Preț: de stabilit la telefon',
+          `<b>Greutate:</b> ${request.weight ? `${formatKg(Number(request.weight))}, ${portionsText('ro', Number(request.weight))}` : 'vrea sfat'}`,
+          `<b>Gust:</b> ${request.flavour ? flavourById[request.flavour].name : 'vrea sfat'}`,
         )
-        if (request.description) lines.push(`   ${esc(request.description)}`)
+        if (request.text) lines.push(`<b>Text pe tort:</b> „${esc(request.text)}”`)
+        if (request.colors.length) lines.push(`<b>Culori:</b> ${[...new Set(request.colors.map(colorName))].join(', ')} (cercurile din colțul pozei)`)
+        lines.push('<b>Preț:</b> de stabilit la telefon')
+        if (request.notes.length) {
+          lines.push('', '✏️ <b>Ce vrea altfel</b> (numerele sunt pe poză)')
+          let shown = 0
+          for (const k of request.notes) {
+            // notele, grupate pe poze
+            if (n0 > 1 && k.photo !== shown) lines.push(`<i>Poza ${k.photo}</i>`)
+            shown = k.photo
+            lines.push(`${k.n}. ${k.text ? esc(k.text) : 'fără explicație, întreabă clientul'}`)
+          }
+        }
+        if (request.description) lines.push('', `📝 <b>Detalii:</b> ${esc(request.description)}`)
       }
       lines.push('')
       items.forEach((i, n) => {
-        lines.push(`<b>${n + 1}. ${esc(cakeBySlug[i.slug].name)}</b>${i.qty > 1 ? ` × ${i.qty}` : ''}`, `   ${formatKg(i.weight)}, ${flavourById[i.flavour].name}`)
-        if (i.message) lines.push(`   Mesaj: „${esc(i.message)}”`)
-        lines.push(`   ${formatLei(itemPrice(i) * i.qty)}`, '')
+        const name = esc(cakeBySlug[i.slug].name)
+        // pe site-ul publicat, numele duce la poza tortului
+        lines.push(`🍰 <b>${n + 1}. ${site.url.startsWith('https://') ? `<a href="${site.url}/torturi/${i.slug}">${name}</a>` : name}</b>${i.qty > 1 ? ` × ${i.qty}` : ''}`, `${formatKg(i.weight)}, ${flavourById[i.flavour].name}`)
+        if (i.message) lines.push(`<b>Text pe tort:</b> „${esc(i.message)}”`)
+        lines.push(formatLei(itemPrice(i) * i.qty), '')
       })
       if (items.length) lines.push(`💰 <b>Total estimativ${request ? ' (fără tortul după poză)' : ''}: ${formatLei(total)}</b>`)
       const to = await notify(lines.join('\n'), [

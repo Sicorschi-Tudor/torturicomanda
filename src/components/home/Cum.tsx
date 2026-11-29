@@ -1,5 +1,6 @@
 'use client'
 import { useRef } from 'react'
+import { useLang } from '@/i18n/client'
 import { gsap, reduced, useGSAP } from '@/lib/gsap'
 import { SplitTitle } from '@/components/ui/SplitTitle'
 import s from './home.module.css'
@@ -12,6 +13,7 @@ const steps = [
 ]
 
 export function Cum() {
+  const { t } = useLang()
   const root = useRef<HTMLElement>(null)
   useGSAP(() => {
     if (reduced()) return
@@ -24,14 +26,14 @@ export function Cum() {
   return (
     <section ref={root} id="cum" className={s.cum} aria-labelledby="cum-t">
       <div className="wrap">
-        <SplitTitle id="cum-t">Cum comanzi</SplitTitle>
+        <SplitTitle id="cum-t">{t('Cum comanzi')}</SplitTitle>
         <ol className={s.steps}>
           {steps.map((x, i) => (
             <li key={x.t} data-step>
               <i className={s.bar} aria-hidden="true"><i data-bar /></i>
               <span data-x className={`titlu ${s.num}`}>{i + 1}</span>
-              <h3 data-x>{x.t}</h3>
-              <p data-x>{x.d}</p>
+              <h3 data-x>{t(x.t)}</h3>
+              <p data-x>{t(x.d)}</p>
             </li>
           ))}
         </ol>

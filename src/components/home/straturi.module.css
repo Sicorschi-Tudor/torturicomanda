@@ -1,7 +1,7 @@
 .root { position: relative; height: 290vh; background: #000; }
-.pin { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; color: #fff; background: radial-gradient(40% 52% at 29% 50%, #17130f 0%, #000 100%); }
+.pin { position: sticky; top: min(0px, calc(100svh - 440px)); height: 100svh; min-height: 440px; overflow: hidden; color: #fff; background: radial-gradient(40% 52% at 29% 50%, #17130f 0%, #000 100%); }
 .stage { position: absolute; left: clamp(20px, 5.4vw, 100px); top: 0; bottom: 90px; width: 56vw; display: flex; align-items: center; }
-.slice { position: relative; transform-origin: 30% 60%; }
+.slice { width: min(calc(var(--ar) * 46svh), 46vw); position: relative; transform-origin: 30% 60%; }
 .band { position: absolute; inset: 0; will-change: transform; filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.7)); }
 .band i { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; }
 .ground { display: none; }
@@ -21,19 +21,52 @@
 .dock { position: absolute; left: 0; right: 0; bottom: clamp(16px, 3vh, 30px); display: flex; justify-content: center; padding: 0 14px; }
 .chips { --lens: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.14)); --lens-umbra: inset 0 0 12px rgba(255, 255, 255, 0.14); --lens-pad: 5px; max-width: 100%; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none; background: linear-gradient(180deg, rgba(70, 70, 74, 0.5), rgba(30, 30, 32, 0.5)); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
 .chips button { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 20px 0 6px; border-radius: 999px; font-size: 0.95rem; white-space: nowrap; color: rgba(255, 255, 255, 0.86); }
+.chips::after { display: none; }
 .chips button[data-active='true'] { color: #fff; }
 .chipPic { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, 0.94); display: grid; place-items: center; overflow: hidden; flex: none; }
 .chipPic img { width: 84%; height: 84%; object-fit: contain; }
 @media (max-width: 1240px) { .chips span { display: none; } .chips button { padding: 0 6px; } .chips button[data-active='true'] span { display: inline; padding-right: 12px; } }
-@media (max-width: 900px) {
+@media (min-width: 901px) and (max-width: 1240px) { .text { width: 27vw; } .labels i { width: 18px; } .labels span { padding-left: 8px; font-size: 0.8rem; width: max-content; max-width: 13vw; white-space: normal; line-height: 1.2; } }
+@media (max-width: 900px) and (orientation: portrait) {
   .root { height: 250vh; }
-  .text { top: 96px; right: 20px; left: 20px; transform: none; width: auto; gap: 12px; }
+  .pin { min-height: 600px; top: min(0px, calc(100svh - 600px)); }
+  .text { top: 92px; right: 20px; left: 20px; bottom: 96px; transform: none; width: auto; gap: 12px; display: flex; flex-direction: column; pointer-events: none; }
   .text h2 { font-size: 2.7rem; }
+  .panel { flex: 1; display: flex; flex-direction: column; }
   .panel h3 { display: none; }
   .panel p { font-size: 0.98rem; line-height: 1.5; }
-  .cta { display: none; }
-  .stage { left: 18px; right: 0; width: auto; top: 220px; bottom: 100px; }
-  .slice { width: 56vw !important; }
+  .cta { margin-top: auto; padding: 0; align-self: center; pointer-events: auto; }
+  .stage { left: 18px; right: 0; width: auto; top: 214px; bottom: 172px; }
+  .slice { width: min(56vw, calc(max(200px, 100svh - 400px) * var(--ar) * 0.62)); }
   .labels i { width: 8px; }
-  .labels span { padding-left: 8px; font-size: 0.74rem; max-width: 37vw; overflow: hidden; text-overflow: ellipsis; }
+  .labels span { padding-left: 8px; font-size: 0.8rem; white-space: normal; width: max-content; flex: none; max-width: calc(44vw - 44px); line-height: 1.2; text-shadow: 0 0 6px #000, 0 0 2px #000; }
 }
+@media (max-width: 480px) and (orientation: portrait) { .cta :global(.btn) { padding: 0 20px; font-size: 0.94rem; } .sep { margin: 0 10px; } }
+@media (max-width: 370px) and (orientation: portrait) { .cta :global(.btn) { padding: 0 15px; font-size: 0.86rem; gap: 8px; } .sep { margin: 0 7px; } }
+/* sub gusturi stă mereu bara de jos */
+@media (max-width: 620px) and (orientation: portrait) {
+  .dock { bottom: calc(106px + env(safe-area-inset-bottom)); }
+  .text { bottom: calc(180px + env(safe-area-inset-bottom)); }
+  .stage { bottom: calc(246px + env(safe-area-inset-bottom)); }
+  .slice { width: min(54vw, calc(max(150px, 100svh - 500px) * var(--ar) * 0.6)); }
+}
+@media (max-width: 620px) and (max-height: 720px) and (orientation: portrait) { .panel p { display: none; } .stage { top: 150px; } .slice { width: min(54vw, calc((100svh - 400px) * var(--ar) * 0.62)); } }
+@media (max-width: 350px) and (orientation: portrait) { .text { top: 80px; } .text h2 { font-size: 2.2rem; } .panel p { font-size: 0.88rem; line-height: 1.4; } }
+/* telefon întors pe lat */
+@media (max-height: 560px) and (orientation: landscape) {
+  .text { width: 34vw; right: 20px; gap: 8px; transform: translateY(-58%); }
+  .text h2 { font-size: 1.9rem; }
+  .panel { gap: 6px; }
+  .panel h3 { display: none; }
+  .panel p { font-size: 0.86rem; line-height: 1.4; }
+  .cta { padding-top: 4px; }
+  .cta :global(.btn) { min-height: 44px; padding: 0 16px; font-size: 0.88rem; }
+  .sep { margin: 0 9px; }
+  .stage { bottom: 62px; width: 60vw; }
+  .slice { width: min(calc(var(--ar) * 40svh), 34vw); }
+  .labels span { font-size: 0.74rem; padding-left: 8px; }
+  .labels i { width: 14px; }
+  .dock { bottom: 8px; justify-content: flex-start; }
+  .chips button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .root { height: auto; } .pin { position: relative; top: 0; } }

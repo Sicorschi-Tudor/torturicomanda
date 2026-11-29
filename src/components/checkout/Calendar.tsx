@@ -1,10 +1,12 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { addDays, isSelectable, maxDate, minDate, months, parseISO, toISO, todayInChisinau, weekdaysShort } from '@/lib/dates'
+import { useLang } from '@/i18n/client'
+import { addDays, isSelectable, maxDate, minDate, parseISO, toISO, todayInChisinau } from '@/lib/dates'
 import { Chevron, ChevronL } from '@/components/ui/icons'
 import s from './checkout.module.css'
 
 export function Calendar({ value, lead, onChange, invalid }: { value: string; lead: number; onChange: (v: string) => void; invalid?: boolean }) {
+  const { t, date, month, week } = useLang()
   const min = useMemo(() => minDate(lead), [lead])
   const [view, setView] = useState(() => { const d = value && isSelectable(parseISO(value), lead) ? parseISO(value) : min; return new Date(d.getFullYear(), d.getMonth(), 1) })
   const [focus, setFocus] = useState(() => value || toISO(min))
@@ -41,12 +43,12 @@ export function Calendar({ value, lead, onChange, invalid }: { value: string; le
   return (
     <div className={s.cal} data-invalid={invalid}>
       <div className={s.calHead}>
-        <button type="button" className="rotund" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} disabled={!prevOk} aria-label="Luna anterioară"><ChevronL /></button>
-        <strong aria-live="polite">{months[view.getMonth()]} {view.getFullYear()}</strong>
-        <button type="button" className="rotund" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))} disabled={!nextOk} aria-label="Luna următoare"><Chevron /></button>
+        <button type="button" className="rotund" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} disabled={!prevOk} aria-label={t('Luna anterioară')}><ChevronL /></button>
+        <strong aria-live="polite">{month(view.getMonth())} {view.getFullYear()}</strong>
+        <button type="button" className="rotund" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))} disabled={!nextOk} aria-label={t('Luna următoare')}><Chevron /></button>
       </div>
-      <div className={s.calWeek} aria-hidden="true">{weekdaysShort.map((w) => <span key={w}>{w}</span>)}</div>
-      <div ref={grid} className={s.calGrid} role="group" aria-label="Ziua pentru care vrei tortul" onKeyDown={key}>
+      <div className={s.calWeek} aria-hidden="true">{week.map((w) => <span key={w}>{w}</span>)}</div>
+      <div ref={grid} className={s.calGrid} role="group" aria-label={t('Ziua pentru care vrei tortul')} onKeyDown={key}>
         {days.map((d) => {
           const iso = toISO(d)
           const out = d.getMonth() !== view.getMonth()
@@ -54,7 +56,7 @@ export function Calendar({ value, lead, onChange, invalid }: { value: string; le
           return (
             <button
               key={iso} type="button" data-d={iso} disabled={!ok} aria-pressed={iso === value} data-out={out} data-today={iso === today} tabIndex={iso === stop ? 0 : -1}
-              aria-label={`${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}${ok ? '' : ', indisponibil'}`}
+              aria-label={ok ? date(iso) : t('{d}, indisponibil', { d: date(iso) })}
               onClick={() => { onChange(iso); setFocus(iso); if (out) setView(new Date(d.getFullYear(), d.getMonth(), 1)) }}
             >{d.getDate()}</button>
           )

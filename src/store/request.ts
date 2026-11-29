@@ -66,7 +66,7 @@ export const useRequest = create<State>()(
       reset: () => set((s) => ({ ...blank, epoch: s.epoch + 1 })),
     }),
     {
-      name: 'bezea-poza', version: 2, storage: session, skipHydration: true,
+      name: 'chocotort-poza', version: 2, storage: session, skipHydration: true,
       partialize: ({ on, description, weight, flavour, text, colors, photos }) => ({ on, description, weight, flavour, text, colors, photos }),
       migrate: () => blank,
       merge: (p, c) => ({ ...c, ...(p as object) }),

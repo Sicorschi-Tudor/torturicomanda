@@ -5,8 +5,12 @@
 > **Revizia 3.** Hero deschis (doar titlul și torturile), 15 torturi alese, categorii în galerie 3D curbată, carduri cu podium și reflector în mozaic, pagină de produs pe tot ecranul cu panou de sticlă, meniu cu picătură lichidă, bară de comandă fixă pe telefon.
 >
 > **Revizia 4 (redesign).** Direcția s-a schimbat: primul ecran trandafiriu (ca „Layers of Love”), restul alb, cu negru și gri (ca Markone). Fonturi: Viaoda Libre și Hanken Grotesk. Butoane din sticlă, ca în iOS. Categorii: Bento, 14 februarie, 8 martie, Pentru copii, Zile de naștere. 9 torturi, 7 gusturi (fără fistic). „Fă-ți singur tortul” a fost scos și arhivat. Secțiunea nouă „Vrei unul ca în poză?”: clientul încarcă poza, pune puncte numerotate pe ea cu ce vrea altfel, alege culori din poză, gustul și greutatea; cofetarul primește în Telegram poza cu punctele desenate. Din textul de mai jos rămân valabile doar cercetarea, precomanda și partea tehnică.
+>
+> **Revizia 5.** Primul ecran: text și butoane în stânga, torturi care se rotesc pe un cerc în dreapta. Pe telefon, bara de jos cu bula paginii active, mereu vizibilă. Site în română și rusă (`/ru`). 18 torturi din pozele clientului, în cele cinci categorii.
+>
+> **Revizia 6.** Numele și logoul ChocoTort. Prețuri calculate din costul fiecărui tort (folderul privat `costuri/`, `npm run preturi`), un bento nou, simplu, cu mesaj. Mesajul din Telegram e mai clar: etichete, culori numite, note grupate pe poze, numere mai mari pe poze.
 
-Numele de lucru este **Bezea** (bezeaua din cofetărie și bezeaua pe care o trimiți cuiva).
+Numele este **ChocoTort** (planul de mai jos a fost scris când numele de lucru era Bezea).
 Numele, telefonul, adresa, programul și rețelele stau într-un singur fișier, `src/config/site.ts`, și se schimbă în două minute.
 
 ---

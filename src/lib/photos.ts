@@ -21,7 +21,7 @@ async function decode(file: Blob): Promise<Decoded> {
     return { img: i, w: i.naturalWidth, h: i.naturalHeight, free: () => URL.revokeObjectURL(url) }
   } catch {
     URL.revokeObjectURL(url)
-    throw new PhotoError('Nu pot deschide poza. Încearcă una JPG sau PNG.')
+    throw new PhotoError('Nu am putut deschide poza. Încearcă una JPG sau PNG.')
   }
 }
 
@@ -94,7 +94,7 @@ export async function preparePhoto(file: Blob, budget = PHOTO_CHARS): Promise<Pr
   if (file.size > 40 * 1024 * 1024) throw new PhotoError('Poza e prea mare. Alege una sub 40 MB.')
   const d = await decode(file)
   try {
-    if (!d.w || !d.h || Math.min(d.w, d.h) < 40) throw new PhotoError('Poza e prea mică ca să se vadă ceva. Alege alta.')
+    if (!d.w || !d.h || Math.min(d.w, d.h) < 40) throw new PhotoError('Poza e prea mică și nu se vede nimic. Alege alta.')
     return { ...encode(d, budget), colors: palette(d) }
   } finally {
     d.free()
@@ -103,12 +103,33 @@ export async function preparePhoto(file: Blob, budget = PHOTO_CHARS): Promise<Pr
 
 export type Mark = { x: number; y: number; n: number }
 /** Poza finală, cu punctele numerotate desenate pe ea și, la nevoie, mai mică. */
-export async function bakePhoto(url: string, marks: Mark[], colors: string[], budget = PHOTO_CHARS): Promise<string> {
-  if (!marks.length && !colors.length && url.length <= budget) return url
+export async function bakePhoto(url: string, marks: Mark[], colors: string[], budget = PHOTO_CHARS, tag = ''): Promise<string> {
+  if (!marks.length && !colors.length && !tag && url.length <= budget) return url
   const d = await decode(await (await fetch(url)).blob())
   try {
     return encode(d, budget, (x, w, h) => {
-      const u = Math.max(13, Math.min(w, h) * 0.034)
+      const u = Math.max(16, Math.min(w, h) * 0.046)
+      if (tag) {
+        x.font = `600 ${u * 0.95}px system-ui, sans-serif`
+        x.textBaseline = 'middle'
+        const tw = x.measureText(tag).width, bh = u * 1.9
+        x.fillStyle = 'rgba(11,11,12,.82)'
+        x.beginPath(); x.roundRect(u * 0.8, u * 0.8, tw + u * 1.6, bh, bh / 2); x.fill()
+        x.fillStyle = '#fff'
+        x.textAlign = 'left'
+        x.fillText(tag, u * 1.6, u * 0.8 + bh / 2 + u * 0.06)
+      }
+      // întâi culorile, apoi punctele: numerele rămân mereu deasupra
+      colors.forEach((c, i) => {
+        x.save()
+        x.shadowColor = 'rgba(0,0,0,.6)'
+        x.shadowBlur = u * 0.6
+        x.fillStyle = '#fff'
+        x.beginPath(); x.arc(u * 1.7 + i * u * 2.5, h - u * 1.7, u * 1.12, 0, 7); x.fill()
+        x.restore()
+        x.fillStyle = c
+        x.beginPath(); x.arc(u * 1.7 + i * u * 2.5, h - u * 1.7, u * 0.96, 0, 7); x.fill()
+      })
       for (const m of marks) {
         const px = m.x * w, py = m.y * h
         x.save()
@@ -126,12 +147,6 @@ export async function bakePhoto(url: string, marks: Mark[], colors: string[], bu
         x.textBaseline = 'middle'
         x.fillText(String(m.n), px, py + u * 0.06)
       }
-      colors.forEach((c, i) => {
-        x.fillStyle = c
-        x.strokeStyle = '#fff'
-        x.lineWidth = u * 0.16
-        x.beginPath(); x.arc(u * 1.7 + i * u * 2.5, h - u * 1.7, u, 0, 7); x.fill(); x.stroke()
-      })
     }).url
   } finally {
     d.free()

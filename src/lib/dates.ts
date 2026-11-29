@@ -1,11 +1,5 @@
 import { site } from '@/config/site'
 
-export const months = [
-  'ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie',
-  'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie',
-]
-export const weekdaysShort = ['Lu', 'Ma', 'Mi', 'Jo', 'Vi', 'Sâ', 'Du']
-
 /** Data de azi la Chișinău, indiferent de fusul vizitatorului sau al serverului */
 export function todayInChisinau(): Date {
   const s = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Chisinau' }).format(new Date())
@@ -36,11 +30,6 @@ export function maxDate(): Date {
 }
 export function isSelectable(d: Date, lead: number): boolean {
   return d >= minDate(lead) && d <= maxDate() && isOpen(d)
-}
-export function formatDate(iso: string, withDay = true): string {
-  const d = parseISO(iso)
-  const days = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă']
-  return `${withDay ? days[d.getDay()] + ', ' : ''}${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`
 }
 /** Intervalele zilei, tăiate după program: dacă deschidem mai târziu, primul începe la deschidere. */
 export function slotsFor(iso: string): string[] {

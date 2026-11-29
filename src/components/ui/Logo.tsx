@@ -1,14 +1,18 @@
 import { site } from '@/config/site'
+import s from './logo.module.css'
 
-/** Monogramă în cerc și numele, în fontul de titlu. La alt nume se înlocuiește conturul literei. */
+/** Monograma: C-ul e un tort văzut de sus, din care s-a tăiat o felie; în el, T. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 14 }}>
-      <svg width="46" height="46" viewBox="0 0 100 100" aria-hidden="true">
+    <span className={`${s.logo} ${className ?? ''}`}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="48.5" fill="var(--logo-plin, transparent)" stroke="currentColor" strokeWidth="2" />
-        <path transform="translate(30.98 73.00) scale(0.06216 -0.06216)" d="M572 237Q572 157 532.5 103.5Q493 50 430.5 25Q368 0 299 0H40V25Q59 19 74 19Q113 19 115 60V680Q113 721 74 721Q59 721 40 715V740H283Q378 740 447.5 702Q517 664 517 574Q517 531 490.5 495.5Q464 460 427 438.5Q390 417 361 415Q359 415 359 414Q359 413 361 413Q397 410 446.5 391.5Q496 373 534 334Q572 295 572 237ZM190 425H324Q364 425 406 452Q448 479 448 562Q449 647 401.5 688.5Q354 730 285 730Q234 730 190 722ZM491 223Q491 287 465 328Q439 369 401 387Q363 405 324 405H190V114Q190 69 201.5 46Q213 23 230.5 16.5Q248 10 273 10Q344 10 393 38.5Q442 67 466.5 115.5Q491 164 491 223Z" fill="var(--logo-litera, currentColor)" />
+        <g fill="var(--logo-litera, currentColor)">
+          <path d="M74.51 29.43A32 32 0 1 0 74.51 70.57L73.86 70.02A29.2 29.2 0 1 1 73.86 29.98Z" />
+          <path transform="translate(39.59 66.50) scale(0.04459 -0.04459)" d="M530 662Q530 603 544 570H528Q517 591 512 625Q505 661 493 682Q481 702 444 716Q407 730 333 730Q320 730 304 728V60Q304 40 314 30Q325 19 344 19Q360 19 379 25V0H154V25Q174 19 189 19Q208 19 218 30Q229 40 229 60V728Q213 730 201 730Q127 730 90 716Q53 702 41 682Q29 661 22 625Q17 591 6 570H-10Q4 603 4 662Q4 692 1 711L-2 740H536L533 711Q530 692 530 662Z" stroke="var(--logo-litera, currentColor)" strokeWidth="14" />
+        </g>
       </svg>
-      <span style={{ fontFamily: 'var(--font-titlu)', fontSize: '1.55rem', lineHeight: 1, letterSpacing: '0.04em' }}>{site.name}</span>
+      <span>{site.name}</span>
     </span>
   )
 }

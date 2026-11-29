@@ -1,0 +1,10 @@
+/* comutator segmentat, ca în iOS */
+.limba { position: relative; display: flex; height: 50px; padding: 4px; border-radius: 25px; background: linear-gradient(180deg, rgba(120, 120, 128, 0.1), rgba(120, 120, 128, 0.18)); box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(0, 0, 0, 0.06); font-weight: 500; font-size: 0.92rem; }
+.limba i { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 21px; background: linear-gradient(180deg, #fff, #fbfbfa); box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.1); transition: transform 0.5s var(--ease); }
+.limba[data-lang='ru'] i { transform: translateX(100%); }
+.limba a { position: relative; width: 44px; display: grid; place-items: center; border-radius: 21px; color: var(--text-2); }
+.limba a[aria-current] { color: var(--text); }
+/* peste fundaluri închise */
+:global(header:is([data-tone='alb'], [data-tone='noapte'], [data-menu='true'])) .limba, .limba.inchis { background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.16)); box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(255, 255, 255, 0.4); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:global(header:is([data-tone='alb'], [data-tone='noapte'], [data-menu='true'])) .limba a:not([aria-current]) { color: #fff; }
+@media (max-width: 400px) { .limba { height: 46px; } .limba a { width: 38px; } }

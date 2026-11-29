@@ -14,9 +14,11 @@ export function Liquid({ children, className, dep, hover = true, as = 'div', lab
   const to = useCallback((el: HTMLElement | null, instant = false) => {
     const d = drop.current, box = root.current
     if (!d || !box) return
+    gsap.killTweensOf(d)
     box.querySelectorAll<HTMLElement>('[data-liq]').forEach((x) => x.toggleAttribute('data-lit', x === el))
-    const paint = () => { d.style.transform = `translateX(${cur.current.l}px)`; d.style.width = `${Math.max(0, cur.current.r - cur.current.l)}px` }
+    const paint = () => gsap.set(d, { x: cur.current.l, width: Math.max(0, cur.current.r - cur.current.l) })
     if (!el) {
+      gsap.killTweensOf(cur.current)
       gsap.to(d, { opacity: 0, scaleY: 0.3, duration: 0.28, ease: 'power2.in' })
       cur.current.on = false
       return
@@ -30,8 +32,8 @@ export function Liquid({ children, className, dep, hover = true, as = 'div', lab
         Object.assign(cur.current, { l: mid, r: mid, on: true })
         gsap.to(cur.current, { l, r, duration: 0.55, ease: 'back.out(1.6)', onUpdate: paint })
       }
+      gsap.to(d, { opacity: 1, scaleY: 1, duration: instant || reduced() ? 0 : 0.4, ease: 'back.out(2)' })
       paint()
-      gsap.to(d, { opacity: 1, scaleY: 1, duration: instant ? 0 : 0.4, ease: 'back.out(2)' })
       return
     }
     const right = l > cur.current.l

@@ -29,11 +29,12 @@ export function Crumbs({ src, progress }: { src: string; progress: React.RefObje
         if (data[(py * c.width + px) * 4 + 3] < 230) continue
         const z = rnd(), size = 7 + rnd() ** 3 * 46
         const sp = document.createElement('canvas')
-        const q = z > 0.82 ? 0.3 : 1 // cele foarte aproape sunt neclare
+        const near = z > 0.82, q = near ? 0.6 : 1 // cele foarte aproape sunt neclare
         sp.width = sp.height = Math.max(6, Math.round(size * 2 * q))
         const s = sp.getContext('2d')!
-        const R = sp.width / 2
-        s.translate(R, R)
+        const R = (sp.width / 2) * (near ? 0.7 : 1)
+        s.translate(sp.width / 2, sp.width / 2)
+        if (near) s.filter = `blur(${(R * 0.12).toFixed(1)}px)`
         s.beginPath()
         const n = 7 + Math.floor(rnd() * 4)
         for (let i = 0; i < n; i++) {
@@ -76,6 +77,8 @@ export function Crumbs({ src, progress }: { src: string; progress: React.RefObje
         const rr = U * (0.18 + b.r * e)
         const bx = ox + Math.cos(b.a + tt * 0.05) * rr * 1.1, by = oy + (b.y * 0.8 + Math.sin(b.a) * 0.3) * U * (0.25 + 0.8 * e) + Math.sin(tt * 0.7 + b.ph) * 10 * d
         x.globalAlpha = Math.min(1, e * 1.6) * (0.55 + b.z * 0.45)
+        // peste text, firimiturile aproape dispar
+        if (!narrow) x.globalAlpha *= bx > W * 0.6 ? 0.1 : bx > W * 0.42 ? 0.4 : 1
         x.setTransform(1, 0, 0, 1, bx, by)
         x.rotate(b.ph + tt * b.spin * 0.6 + e * b.spin * 2)
         const s = b.s * d * (0.5 + 0.5 * e)

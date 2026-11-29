@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     return fail(`Formularul nu e încă activ. Sună-ne la ${site.phone}.`, 503)
   }
   try {
-    await notify(`📞 <b>Cere să fie sunat</b>\n${name ? esc(name) + '\n' : ''}${phone}`, [{ text: 'WhatsApp', url: `https://wa.me/${phone.slice(1)}` }])
+    await notify(`📞 <b>Cere să fie sunat</b>\n${name ? esc(name) + '\n' : ''}${phone}${b.lang === 'ru' ? '\n🌐 Vorbește rusa' : ''}`, [{ text: 'WhatsApp', url: `https://wa.me/${phone.slice(1)}` }])
   } catch (e) {
     console.error('[apel]', e)
     return fail(`Nu am putut trimite. Sună-ne la ${site.phone}.`, 502)

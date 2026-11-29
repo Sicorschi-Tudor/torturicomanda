@@ -3,7 +3,7 @@
  * ATENȚIE: numele, telefonul, adresa și rețelele sunt provizorii.
  */
 export const site = {
-  name: 'Bezea',
+  name: 'ChocoTort',
   tagline: 'Torturi la comandă în Chișinău',
   description:
     'Torturi la comandă în Chișinău: alegi gustul, greutatea și decorul, vezi prețul pe loc și lași precomanda în două minute.',
@@ -12,7 +12,7 @@ export const site = {
 
   phone: '+373 60 000 000',
   phoneRaw: '+37360000000',
-  email: 'comenzi@bezea.md',
+  email: 'comenzi@chocotort.md',
   address: 'str. București 00, Chișinău',
 
   social: [
@@ -47,5 +47,3 @@ export const site = {
 
   currency: 'lei',
 } as const
-
-export const dayNames = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă']
