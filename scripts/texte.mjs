@@ -21,11 +21,11 @@ const field = (f, names) => {
   const src = readFileSync(f, 'utf8')
   for (const n of names) {
     for (const m of src.matchAll(new RegExp(`\\b${n}:\\s*'((?:[^'\\\\]|\\\\.)+)'`, 'g'))) add(un(m[1]), f)
-    for (const m of src.matchAll(new RegExp(`\\b${n}:\\s*\\[([^\\]]+)\\]`, 'g'))) for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)+)'/g)) add(un(q[1]), f)
+    for (const m of src.matchAll(new RegExp(`\\b${n}:\\s*\\[([^\\]]+)\\]`, 'g'))) for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)) add(un(q[1]), f)
   }
 }
-field('src/data/torturi.ts', ['name', 'line', 'alt', 'story', 'look'])
-field('src/data/gusturi.ts', ['name', 'short', 'story', 'ingredients', 'allergens'])
+field('src/data/torturi.ts', ['name', 'line', 'alt', 'story', 'look', 'allergens'])
+field('src/data/gusturi.ts', ['name', 'short', 'story', 'ingredients', 'allergens', 'layers', 'list'])
 field('src/components/shell/nav.ts', ['label'])
 field('src/components/home/Cum.tsx', ['t', 'd'])
 field('src/components/poza/Composer.tsx', ['t'])

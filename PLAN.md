@@ -9,6 +9,8 @@
 > **Revizia 5.** Primul ecran: text și butoane în stânga, torturi care se rotesc pe un cerc în dreapta. Pe telefon, bara de jos cu bula paginii active, mereu vizibilă. Site în română și rusă (`/ru`). 18 torturi din pozele clientului, în cele cinci categorii.
 >
 > **Revizia 6.** Numele și logoul ChocoTort. Prețuri calculate din costul fiecărui tort (folderul privat `costuri/`, `npm run preturi`), un bento nou, simplu, cu mesaj. Mesajul din Telegram e mai clar: etichete, culori numite, note grupate pe poze, numere mai mari pe poze.
+>
+> **Revizia 7.** Feliile vechi au fost scoase; cele șapte gusturi folosesc pozele clientului, decupate. „Ce e înăuntru”: fiecare felie e tăiată pe linia dintre blat și cremă, fiecare strat are și fața de sus, iar la derulare straturile se ridică pe rând. Descrierile și compoziția fiecărui gust urmează pozele.
 
 Numele este **ChocoTort** (planul de mai jos a fost scris când numele de lucru era Bezea).
 Numele, telefonul, adresa, programul și rețelele stau într-un singur fișier, `src/config/site.ts`, și se schimbă în două minute.
@@ -164,7 +166,7 @@ Mesajul din Telegram: număr comandă, client, telefon, data, livrare, produse c
 - Next.js (App Router, TypeScript), React, CSS Modules
 - GSAP + ScrollTrigger, Lenis (scroll fluid), React Three Fiber
 - Zustand pentru coș și constructor (salvate în browser)
-- Pozele: Unsplash (licență liberă comercială), decupate local în PNG/WebP transparent
+- Pozele: ale clientului, decupate local în WebP transparent
 - SEO: metadata, sitemap, robots, JSON-LD Bakery / Product, imagine Open Graph
 - Accesibilitate: tastatură, focus vizibil, contrast, reduced motion
 

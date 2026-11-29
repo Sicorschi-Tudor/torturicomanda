@@ -26,6 +26,8 @@ export type Cake = {
   /** cât ocupă pe raft, 0..1 */
   scale: number
   canWrite: boolean
+  /** alergeni din decor, pe lângă cei ai gustului */
+  allergens?: string[]
   /** tort închis la culoare: forma din spate e deschisă, ca să se vadă */
   dark?: boolean
 }
@@ -39,7 +41,7 @@ export const cakes: Cake[] = [
   { slug: 'negru-auriu', name: 'Negru și auriu', image: '/torturi/n-noapte-aurie.webp', w: 782, h: 937,
     alt: 'Tort negru mat cu foiță aurie, macarons și topper Happy Birthday',
     story: 'Cremă neagră mată, margine de foiță aurie, trei macarons și un topper auriu. Pentru o aniversare de seară.',
-    look: ['foiță aurie', 'macarons', 'topper auriu'], flavours: ['snickers', 'oreo', 'red-velvet'], weights: [1.5, 2, 2.5],
+    look: ['foiță aurie', 'macarons', 'topper auriu'], allergens: ['migdale'], flavours: ['snickers', 'oreo', 'red-velvet'], weights: [1.5, 2, 2.5],
     leadDays: 3, occasions: ['zi-de-nastere'], scale: 1, canWrite: false, dark: true },
   { slug: 'buchet-mama', name: 'Buchet pentru mama', image: '/torturi/n-buchet-mama.webp', w: 736, h: 746,
     alt: 'Tort alb cu un buchet de flori din pastă de zahăr, fundă și mesaj pentru mama',
@@ -64,7 +66,7 @@ export const cakes: Cake[] = [
   { slug: 'macarons-flori', name: 'Macarons și flori', image: '/torturi/n-macarons.webp', w: 846, h: 834,
     alt: 'Tort alb cu macarons roz, flori și foiță aurie, cu mesajul La mulți ani',
     story: 'Trei macarons roz, flori mici și puțină foiță aurie pe un tort alb, cu mesajul tău.',
-    look: ['macarons', 'flori comestibile', 'foiță aurie'], flavours: ['raffaello', 'vanilie-capsuni', 'mango-maracuja'], weights: [1.5, 2, 2.5],
+    look: ['macarons', 'flori comestibile', 'foiță aurie'], allergens: ['migdale'], flavours: ['raffaello', 'vanilie-capsuni', 'mango-maracuja'], weights: [1.5, 2, 2.5],
     leadDays: 3, occasions: ['zi-de-nastere', '8-martie'], scale: 0.92, canWrite: true },
   { slug: 'doi-ursuleti', name: 'Doi ursuleți', image: '/torturi/n-doi-ursuleti.webp', w: 857, h: 912,
     alt: 'Tort alb cu doi ursuleți care se țin de mână, inimi și mesajul Te ador',

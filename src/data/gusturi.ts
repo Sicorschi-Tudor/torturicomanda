@@ -1,95 +1,103 @@
-export type Flavour = {
+import { felii, type Strat } from './felii.ts'
+
+type Base = {
   id: string
   name: string
   short: string
   story: string
   ingredients: string[]
   allergens: string[]
+  /** straturile din poză, de sus în jos; numele gol nu primește etichetă */
+  layers: string[]
+  /** lista scrisă din pagina tortului, când nu e aceeași cu etichetele din felie */
+  list?: string[]
+}
+
+export type Flavour = Omit<Base, 'layers'> & {
   image: string
   w: number
   h: number
-  /** Straturile din poză, de sus în jos. `to` = unde se termină stratul, la marginea stângă și dreaptă (0..1 din înălțime). */
-  bands: { name: string; to: [number, number] }[]
+  /** `src` fără mărime: se adaugă -600, -800 sau -1200 */
+  layers: { name: string; src: string; box: Strat }[]
 }
 
-export const flavours: Flavour[] = [
+const base: Base[] = [
   {
     id: 'red-velvet',
     name: 'Red Velvet',
-    short: 'Blat roșu catifelat, cremă de brânză, zmeură',
+    short: 'Blat roșu catifelat, cremă de brânză',
     story:
-      'Blat umed cu puțină cacao și lapte bătut, cremă de brânză care taie din dulce și un strat subțire de zmeură.',
-    ingredients: ['blat red velvet cu cacao', 'cremă de brânză', 'piure de zmeură', 'vanilie'],
+      'Patru blaturi umede, cu puțină cacao și lapte bătut, și cremă de brânză care taie din dulce. Deasupra, firimituri din același blat.',
+    ingredients: ['blat red velvet cu cacao', 'cremă de brânză', 'lapte bătut', 'vanilie'],
     allergens: ['gluten', 'ouă', 'lactate'],
-    image: '/torturi/felie-red-velvet.webp', w: 1500, h: 1178,
-    bands: [{ name: 'Frișcă și zmeură', to: [0.318, 0.325] }, { name: 'Blat red velvet', to: [0.505, 0.455] }, { name: 'Cremă de brânză', to: [0.53, 0.5] }, { name: 'Blat red velvet', to: [0.745, 0.675] }, { name: 'Cremă de brânză', to: [0.865, 0.82] }, { name: 'Blat red velvet', to: [1.1, 1.1] }],
+    layers: ['Cremă de brânză și firimituri', 'Blat red velvet', 'Cremă de brânză', 'Blat red velvet', 'Cremă de brânză', 'Blat red velvet', 'Cremă de brânză', 'Blat red velvet'],
   },
   {
     id: 'snickers',
     name: 'Snickers',
     short: 'Ciocolată, caramel sărat, arahide prăjite',
     story:
-      'Blat de ciocolată, caramel cu un vârf de sare și arahide prăjite care rămân crocante.',
-    ingredients: ['blat de ciocolată', 'caramel sărat', 'arahide prăjite', 'cremă mascarpone'],
-    allergens: ['gluten', 'ouă', 'lactate', 'arahide'],
-    image: '/torturi/felie-snickers.webp', w: 1339, h: 1101,
-    bands: [{ name: 'Caramel și arahide prăjite', to: [0.375, 0.79] }, { name: 'Blat de ciocolată', to: [0.5, 0.845] }, { name: 'Cremă cu caramel', to: [0.735, 0.985] }, { name: 'Blat de ciocolată', to: [1.1, 1.2] }],
+      'Blat de ciocolată, cremă cu caramel, un vârf de sare și arahide prăjite care rămân crocante. Pe deasupra, ganache de ciocolată.',
+    ingredients: ['blat de ciocolată', 'caramel sărat', 'arahide prăjite', 'cremă mascarpone', 'ganache de ciocolată'],
+    allergens: ['gluten', 'ouă', 'lactate', 'arahide', 'soia'],
+    layers: ['Ganache, caramel și arahide', 'Blat de ciocolată', 'Cremă, caramel și arahide', 'Blat de ciocolată', 'Cremă, caramel și arahide', 'Blat de ciocolată', 'Cremă, caramel și arahide', 'Blat de ciocolată'],
   },
   {
     id: 'vanilie-capsuni',
     name: 'Vanilie cu căpșuni',
     short: 'Pandișpan de vanilie, mascarpone, căpșuni',
     story:
-      'Pandișpan pufos însiropat, cremă ușoară de mascarpone și căpșuni, proaspete în sezon, confit în restul anului.',
-    ingredients: ['pandișpan de vanilie', 'cremă mascarpone', 'căpșuni', 'frișcă naturală'],
+      'Pandișpan pufos însiropat, cremă ușoară de mascarpone și confit de căpșuni între blaturi. Deasupra, căpșuni, proaspete în sezon.',
+    ingredients: ['pandișpan de vanilie', 'cremă mascarpone', 'căpșuni', 'confit de căpșuni', 'frișcă naturală'],
     allergens: ['gluten', 'ouă', 'lactate'],
-    image: '/torturi/felie-vanilie-capsuni.webp', w: 1222, h: 1047,
-    bands: [{ name: 'Frișcă și căpșună', to: [0.58, 0.3] }, { name: 'Pandișpan de vanilie', to: [0.715, 0.45] }, { name: 'Căpșuni și mascarpone', to: [0.76, 0.508] }, { name: 'Pandișpan de vanilie', to: [0.86, 0.622] }, { name: 'Mascarpone', to: [0.905, 0.655] }, { name: 'Pandișpan de vanilie', to: [1.3, 1.1] }],
+    layers: ['Cremă și căpșuni', 'Pandișpan de vanilie', 'Căpșuni și mascarpone', 'Pandișpan de vanilie', 'Cremă mascarpone', 'Pandișpan de vanilie', 'Căpșuni și mascarpone', 'Pandișpan de vanilie'],
   },
   {
     id: 'oreo',
     name: 'Oreo',
     short: 'Ciocolată, cremă de brânză, biscuiți Oreo',
     story:
-      'Cremă de brânză cu biscuiți zdrobiți chiar înainte de asamblare, ca să se simtă când muști, nu doar la gust.',
-    ingredients: ['blat de ciocolată', 'cremă de brânză', 'biscuiți Oreo', 'ganache'],
+      'Blat de ciocolată și cremă de brânză cu biscuiți zdrobiți chiar înainte de asamblare, ca să se simtă când muști, nu doar la gust.',
+    ingredients: ['blat de ciocolată', 'cremă de brânză', 'biscuiți Oreo', 'frișcă naturală'],
     allergens: ['gluten', 'ouă', 'lactate', 'soia'],
-    image: '/torturi/felie-oreo.webp', w: 1196, h: 1500,
-    bands: [{ name: 'Biscuiți Oreo', to: [0.475, 0.145] }, { name: 'Cremă de brânză cu Oreo', to: [0.6, 0.47] }, { name: 'Cremă cu biscuiți zdrobiți', to: [0.94, 0.69] }, { name: 'Bază de biscuiți', to: [1.2, 1.2] }],
+    layers: ['Cremă și biscuit Oreo', 'Blat de ciocolată', 'Cremă cu bucăți de Oreo', 'Blat de ciocolată', 'Cremă cu bucăți de Oreo', 'Blat de ciocolată', 'Cremă cu bucăți de Oreo', 'Blat de ciocolată'],
   },
   {
     id: 'medovik',
     name: 'Medovik',
-    short: 'Foi de miere, cremă de smântână, nuci',
+    short: 'Foi de miere, cremă de smântână',
     story:
-      'Foi subțiri cu miere și cremă de smântână. Stă o noapte la rece, ca foile să devină fragede.',
-    ingredients: ['foi cu miere', 'cremă de smântână', 'nuci', 'unt'],
-    allergens: ['gluten', 'ouă', 'lactate', 'nuci'],
-    image: '/torturi/felie-medovik.webp', w: 1500, h: 966,
-    bands: [{ name: 'Firimituri de miere', to: [0.345, 0.335] }, { name: 'Cremă de smântână', to: [0.485, 0.478] }, { name: 'Foaie cu miere', to: [0.6, 0.595] }, { name: 'Cremă și foaie', to: [0.72, 0.715] }, { name: 'Cremă și foaie', to: [0.835, 0.83] }, { name: 'Foaie cu miere', to: [1.1, 1.1] }],
+      'Opt foi subțiri cu miere și cremă de smântână, cu firimituri de miere pe deasupra. Stă o noapte la rece, ca foile să devină fragede.',
+    ingredients: ['foi cu miere', 'cremă de smântână', 'miere', 'unt'],
+    allergens: ['gluten', 'ouă', 'lactate'],
+    layers: ['Firimituri de miere și cremă', 'Foaie cu miere', 'Cremă de smântână și foaie', '', '', '', '', '', 'A opta foaie'],
+    list: ['Firimituri de miere și cremă', 'Foaie cu miere', 'Încă șapte foi, cu cremă de smântână între ele'],
   },
   {
     id: 'mango-maracuja',
     name: 'Mango și maracuja',
-    short: 'Blat de vanilie, mousse de mango, maracuja',
+    short: 'Blat de vanilie, mango, maracuja',
     story:
-      'Mousse de mango copt și un miez de maracuja, acru cât trebuie. Bun pentru cine nu vrea un tort prea dulce.',
-    ingredients: ['blat de vanilie', 'mousse de mango', 'confit de maracuja', 'mascarpone'],
+      'Cubulețe de mango și maracuja cu tot cu semințe, acrișoare cât trebuie, pe cremă ușoară de mascarpone. Bun pentru cine nu vrea un tort prea dulce.',
+    ingredients: ['blat de vanilie', 'mango', 'maracuja', 'cremă mascarpone'],
     allergens: ['gluten', 'ouă', 'lactate'],
-    image: '/torturi/felie-mango-maracuja.webp', w: 1388, h: 1381,
-    bands: [{ name: 'Oglindă de mango și maracuja', to: [0.665, 0.085] }, { name: 'Blat de vanilie', to: [0.83, 0.235] }, { name: 'Cremă de mango', to: [0.92, 0.305] }, { name: 'Blat și cremă de mango', to: [1.05, 0.47] }, { name: 'Blat de vanilie', to: [1.6, 1.3] }],
+    layers: ['Cremă, mango și maracuja', 'Blat de vanilie', 'Mango, maracuja și cremă', 'Blat de vanilie', 'Cremă mascarpone', 'Blat de vanilie', 'Mango, maracuja și cremă', 'Blat de vanilie'],
   },
   {
     id: 'raffaello',
     name: 'Raffaello',
     short: 'Cocos, migdale, ciocolată albă',
     story:
-      'Blat alb cu cocos, cremă de ciocolată albă și fulgi de migdale prăjiți. Alb pe dinăuntru, alb pe dinafară.',
-    ingredients: ['blat cu cocos', 'cremă de ciocolată albă', 'migdale', 'fulgi de cocos'],
-    allergens: ['gluten', 'ouă', 'lactate', 'migdale'],
-    image: '/torturi/felie-raffaello.webp', w: 1480, h: 1413,
-    bands: [{ name: 'Ciocolată albă și Raffaello', to: [0.665, 0.285] }, { name: 'Blat cu cocos', to: [0.74, 0.41] }, { name: 'Cremă de ciocolată albă', to: [0.835, 0.525] }, { name: 'Miez cremos', to: [0.975, 0.665] }, { name: 'Blat cu migdale', to: [1.4, 1.2] }],
+      'Blat cu cocos, cremă de ciocolată albă, migdale și foi crocante de vafă. Fulgi de cocos pe deasupra, ca la bomboana care i-a dat numele.',
+    ingredients: ['blat cu cocos', 'cremă de ciocolată albă', 'migdale', 'fulgi de cocos', 'vafă crocantă', 'bomboane Raffaello'],
+    allergens: ['gluten', 'ouă', 'lactate', 'migdale', 'soia'],
+    layers: ['Fulgi de cocos, migdale și Raffaello', 'Blat cu cocos', 'Cremă cu migdale și vafă', 'Blat cu cocos', 'Cremă cu migdale', 'Blat cu cocos', 'Cremă cu migdale și cocos', 'Blat cu cocos'],
   },
 ]
+
+export const flavours: Flavour[] = base.map((b) => {
+  const f = felii[b.id]
+  return { ...b, image: `/torturi/felii/${b.id}.webp`, w: f.w, h: f.h, layers: f.straturi.map((box, i) => ({ name: b.layers[i], src: `/torturi/felii/${b.id}-${i + 1}`, box })) }
+})
 
 export const flavourById = Object.fromEntries(flavours.map((f) => [f.id, f])) as Record<string, Flavour>

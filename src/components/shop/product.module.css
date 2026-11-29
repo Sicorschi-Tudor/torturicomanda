@@ -62,6 +62,7 @@
 .insideText { display: grid; gap: 22px; }
 .insideText p { font-size: var(--t-lead); color: var(--text-2); max-width: 44ch; line-height: 1.6; }
 .bands { border-bottom: 1px solid var(--linie); max-width: 480px; }
+.insideText .note { font-size: 0.95rem; }
 .bands li { padding: 13px 0; border-top: 1px solid var(--linie); }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(50px, 6vw, 100px); }
 .facts div { display: grid; gap: 8px; align-content: start; padding: 26px clamp(16px, 2vw, 34px) 0 0; border-top: 1px solid var(--linie); }
@@ -73,6 +74,7 @@
   .facts { grid-template-columns: 1fr 1fr; row-gap: 30px; }
   .inside { grid-template-columns: minmax(0, 1fr); }
   .sliceBox { min-height: 300px; }
+  .slice { width: min(90%, 480px); margin-left: 0; }
 }
 @media (max-width: 620px) {
   .shape { left: 16%; right: -20px; }

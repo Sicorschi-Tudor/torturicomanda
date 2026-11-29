@@ -5,7 +5,7 @@ import { ScrollTrigger, gsap, reduced, useGSAP } from '@/lib/gsap'
 import { CakeCard } from './CakeCard'
 import s from './shelves.module.css'
 
-export function Shelves({ cakes, cols = 3, priority = 0 }: { cakes: Cake[]; cols?: 3 | 4; priority?: number }) {
+export function Shelves({ cakes, cols = 3, priority = 0, flavour }: { cakes: Cake[]; cols?: 3 | 4; priority?: number; flavour?: string }) {
   const root = useRef<HTMLDivElement>(null)
   useGSAP(() => {
     if (reduced()) return
@@ -21,5 +21,5 @@ export function Shelves({ cakes, cols = 3, priority = 0 }: { cakes: Cake[]; cols
       }),
     })
   }, { scope: root, dependencies: [cakes.map((c) => c.slug).join()], revertOnUpdate: true })
-  return <div ref={root} className={s.grid} data-cols={cols}>{cakes.map((c, i) => <CakeCard key={c.slug} cake={c} priority={i < priority} />)}</div>
+  return <div ref={root} className={s.grid} data-cols={cols}>{cakes.map((c, i) => <CakeCard key={c.slug} cake={c} priority={i < priority} flavour={flavour} />)}</div>
 }

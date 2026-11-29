@@ -1,6 +1,6 @@
 import { kg, lei } from '@/i18n'
-import { perKg, prices } from '@/data/preturi'
-import { cakeBySlug } from '@/data/torturi'
+import { prices } from '@/data/preturi'
+import { cakeBySlug, cakes } from '@/data/torturi'
 import type { CartItem } from './types'
 
 export function catalogPrice(slug: string, weight: number, flavour: string): number {
@@ -13,8 +13,9 @@ export function catalogFrom(slug: string): number {
   return Math.min(...cake.flavours.map((f) => catalogPrice(slug, cake.weights[0], f)))
 }
 
-/** un tort simplu, fără decor modelat, cu acest gust */
-export const flavourPerKg = (id: string): number => perKg[id]
+/** cel mai mic preț pe kilogram din vitrină, cu acest gust, cu decorul inclus */
+const minPerKg = Object.fromEntries([...new Set(cakes.flatMap((c) => c.flavours))].map((id) => [id, Math.ceil(Math.min(...cakes.filter((c) => c.flavours.includes(id)).flatMap((c) => c.weights.map((w) => catalogPrice(c.slug, w, id) / w))) / 5) * 5]))
+export const flavourPerKg = (id: string): number => minPerKg[id]
 
 export const itemPrice = (i: CartItem): number => catalogPrice(i.slug, i.weight, i.flavour)
 

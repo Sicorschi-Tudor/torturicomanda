@@ -65,7 +65,7 @@ npm run texte
 
 ## Poze
 
-Torturile sunt din pozele tale, decupate. Feliile de la „Gusturi” sunt de pe Unsplash și Pexels (licențe gratuite, inclusiv comercial). Tort nou: pune poza decupată (fundal transparent) în `public/torturi`, adaugă un rând în `src/data/torturi.ts` și traducerea în `src/i18n/ru.ts`. Pentru un tort foarte închis la culoare pune `dark: true`.
+Torturile și feliile sunt din pozele tale, decupate. Fiecare felie e tăiată pe straturi în `public/torturi/felii` (poza întreagă plus fiecare strat la 600, 800 și 1200 px, cu măsurile în `src/data/felii.ts`); din ele se desface tortul la „Ce e înăuntru”. Tort nou: pune poza decupată (fundal transparent) în `public/torturi`, adaugă un rând în `src/data/torturi.ts` și traducerea în `src/i18n/ru.ts`. Pentru un tort foarte închis la culoare pune `dark: true`.
 
 ## Arhivă
 

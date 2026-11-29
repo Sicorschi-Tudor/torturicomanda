@@ -89,7 +89,7 @@ export function Catalog() {
       </div>
       {fl !== 'toate' && <div className={s.gust}><button type="button" className="btn lumina mic" onClick={() => pick(occ, 'toate')}><span>{tx('Gust')}: {tx(flavours.find((f) => f.id === fl)!.name)}</span><Close size={16} /></button></div>}
       <div ref={grid} className={`wrap ${s.grid}`}>
-        {list.length ? <Shelves cakes={list} cols={3} priority={3} /> : (
+        {list.length ? <Shelves cakes={list} cols={3} priority={3} flavour={fl === 'toate' ? undefined : fl} /> : (
           <div className={s.empty}>
             <p>{tx('Niciun tort din vitrină nu se potrivește. Trimite-ne o poză și îl facem după ea.')}</p>
             <BtnLink href="/comanda?mod=poza">{tx('Trimite o poză')}</BtnLink>

@@ -30,6 +30,7 @@ export function Header() {
   const badge = useRef<HTMLSpanElement>(null)
   const burger = useRef<HTMLButtonElement>(null)
 
+  const overDark = () => setDark([...document.querySelectorAll('[data-dark]')].some((el) => { const r = el.getBoundingClientRect(); return r.top < 46 && r.bottom > 46 }))
   useEffect(() => {
     let last = scrollY
     const on = () => {
@@ -40,14 +41,14 @@ export function Header() {
       else if (y > last + 3) setHidden(true)
       last = y
       // peste secțiunile negre, bara devine sticlă închisă
-      setDark([...document.querySelectorAll('[data-dark]')].some((el) => { const r = el.getBoundingClientRect(); return r.top < 46 && r.bottom > 46 }))
+      overDark()
     }
     on()
     addEventListener('scroll', on, { passive: true })
     return () => removeEventListener('scroll', on)
   }, [])
 
-  useEffect(() => { setMenu(false); setHidden(false); setDark(false) }, [pathname])
+  useEffect(() => { setMenu(false); setHidden(false); overDark() }, [pathname])
   useEffect(() => { document.documentElement.dataset.bara = hidden ? 'sus' : 'jos' }, [hidden])
   useEffect(() => { if (cartOpen) setMenu(false) }, [cartOpen])
 

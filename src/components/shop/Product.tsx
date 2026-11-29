@@ -37,6 +37,11 @@ export function Product({ slug }: { slug: string }) {
   const f = flavourById[fl]
   const price = catalogPrice(slug, w, fl)
 
+  // vii din lista unui gust: gustul e deja ales
+  useEffect(() => {
+    const g = new URLSearchParams(location.search).get('gust')
+    if (g && cakeBySlug[slug].flavours.includes(g)) setFl(g)
+  }, [slug])
   useEffect(() => {
     setFirst(dayMonth(minDate(c.leadDays)))
   }, [c.leadDays, dayMonth])
@@ -162,20 +167,21 @@ export function Product({ slug }: { slug: string }) {
         <div className={s.sliceBox}>
           <div data-inside className={s.sliceShape} aria-hidden="true" />
           <div data-slice className={s.slice} style={{ aspectRatio: `${f.w} / ${f.h}` }}>
-            <Image src={f.image} alt={t('Felie de tort {name}, cu interiorul la vedere', { name: t(f.name) })} width={f.w} height={f.h} sizes="(max-width: 900px) 86vw, 44vw" />
+            <Image key={fl} src={f.image} alt={t('Felie de tort {name}, cu interiorul la vedere', { name: t(f.name) })} width={f.w} height={f.h} sizes="(max-width: 900px) 86vw, 44vw" />
           </div>
         </div>
         <div className={s.insideText}>
           <SplitTitle id="comp">{t('Din ce e făcut')}</SplitTitle>
           <p>{t(f.story)}</p>
           <ol className={s.bands} aria-label={t('Straturi, de sus în jos')}>
-            {f.bands.map((b, i) => <li key={fl + i} data-band>{t(b.name)}</li>)}
+            {(f.list ?? f.layers.map((l) => l.name)).map((x, i) => <li key={fl + i} data-band>{t(x)}</li>)}
           </ol>
+          <p className={s.note}>{t('Felia arată interiorul. Deasupra, tortul are decorul din poza lui.')}</p>
         </div>
       </section>
       <dl className={`wrap ${s.facts}`}>
         <div data-fact><dt>{t('Decor')}</dt><dd>{c.look.map((x) => t(x)).join(', ')}</dd></div>
-        <div data-fact><dt>{t('Alergeni')}</dt><dd>{f.allergens.map((x) => t(x)).join(', ')}. {t('Lucrăm în același spațiu cu nuci, arahide și gluten.')}</dd></div>
+        <div data-fact><dt>{t('Alergeni')}</dt><dd>{[...new Set([...f.allergens, ...(c.allergens ?? [])])].map((x) => t(x)).join(', ')}. {t('Lucrăm în același spațiu cu migdale, nuci, arahide, soia și gluten.')}</dd></div>
         <div data-fact><dt>{t('Păstrare')}</dt><dd>{t('La frigider, 72 de ore. Scoate-l cu 30 de minute înainte de tăiere.')}</dd></div>
         <div data-fact><dt>{t('Preț')}</dt><dd>{t('{p} pe kilogram la {kg}, cu decorul inclus.', { p: lei(Math.round(price / w)), kg: kg(w) })}</dd></div>
       </dl>
