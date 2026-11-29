@@ -1,0 +1,13 @@
+.root { min-height: 100svh; display: grid; justify-items: center; align-content: center; gap: 22px; padding: 140px var(--gutter) 90px; text-align: center; }
+.mark { width: 104px; height: 104px; margin-bottom: 8px; }
+.root h1 { outline: 0; font-size: clamp(2.6rem, 6vw, 5.4rem); }
+.lead { font-size: var(--t-lead); color: var(--text-2); max-width: 42ch; }
+.photos { display: flex; justify-content: center; gap: 12px; padding-top: 10px; }
+.photos li { width: clamp(76px, 10vw, 128px); aspect-ratio: 1; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 34px -20px rgba(20, 16, 14, 0.5); }
+.photos img { width: 100%; height: 100%; object-fit: cover; }
+.root dl { width: min(620px, 100%); margin-top: 14px; text-align: left; border-top: 1px solid var(--linie); }
+.root dl div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--linie); }
+.root dt { color: var(--text-3); }
+.root dd { font-weight: 500; overflow-wrap: anywhere; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+@media (max-width: 560px) { .root dl div { grid-template-columns: 112px 1fr; } .photos { gap: 8px; } }

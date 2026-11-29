@@ -1,0 +1,116 @@
+import { createHash } from 'node:crypto'
+import { NextResponse, after } from 'next/server'
+import { site } from '@/config/site'
+import { flavourById } from '@/data/gusturi'
+import { cakeBySlug } from '@/data/torturi'
+import { MAX_BODY } from '@/data/cerere'
+import { readJson } from '@/lib/body'
+import { formatDate, isSelectable, parseISO, slotsFor } from '@/lib/dates'
+import { Once } from '@/lib/once'
+import { cartTotal, formatKg, formatLei, itemPrice, leadDays, portions } from '@/lib/price'
+import { ipOf, limited } from '@/lib/ratelimit'
+import { cleanItems, cleanPhotos, cleanRequest } from '@/lib/sanitize'
+import { esc, notify, sendPhotos, telegramReady, type Photo } from '@/lib/telegram'
+import type { OrderForm } from '@/lib/types'
+import { normalizePhone, validateForm, validateRequest } from '@/lib/validate'
+
+export const runtime = 'nodejs'
+export const maxDuration = 60
+
+const fail = (error: string, status = 400) => NextResponse.json({ error }, { status })
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+const orders = new Once<{ id: string; total: number }>()
+
+export async function POST(req: Request) {
+  const read = await readJson(req, MAX_BODY + 200_000)
+  if (!read.ok) return read.tooBig ? fail('Comanda e prea mare. Scoate o poză și încearcă din nou.', 413) : fail('Cerere neînțeleasă.')
+  const body = read.body
+  // câmpul ascuns e completat de boți; un om pe care l-a completat browserul trebuie să afle că nu a mers
+  if (str(body.adresa2, 10)) return fail(`Nu am putut verifica formularul. Reîncarcă pagina sau sună la ${site.phone}.`, 422)
+  if (limited('comanda:' + ipOf(req), 10, 10 * 60_000)) return fail(`Prea multe încercări. Așteaptă câteva minute sau sună la ${site.phone}.`, 429)
+
+  const f = (body.form ?? {}) as Record<string, unknown>
+  const form: OrderForm = {
+    firstName: str(f.firstName, 60), lastName: str(f.lastName, 60), phone: str(f.phone, 24), date: str(f.date, 10), slot: str(f.slot, 20),
+    method: f.method === 'livrare' ? 'livrare' : 'ridicare', address: str(f.address, 160), notes: str(f.notes, 600),
+  }
+  const wantsRequest = body.request !== undefined && body.request !== null
+  const request = wantsRequest ? cleanRequest(body.request) : null
+  if (wantsRequest && !request) return fail('Cerere neînțeleasă.')
+  const userPhotos = cleanPhotos(body.photos)
+  if (!userPhotos) return NextResponse.json({ error: 'O poză nu a ajuns întreagă. Scoate-o și încarc-o din nou.', errors: { photos: 'O poză nu a ajuns întreagă. Scoate-o și încarc-o din nou.' } }, { status: 422 })
+  const errors = { ...(request ? validateRequest(request, userPhotos.length) : {}), ...validateForm(form) }
+  if (Object.keys(errors).length) return NextResponse.json({ error: 'Mai sunt câmpuri de completat.', errors }, { status: 422 })
+
+  const items = cleanItems(body.items)
+  if (!items) return fail('Coșul conține un produs care nu mai există. Golește coșul și adaugă din nou.', 422)
+  if (!items.length && !request) return fail('Coșul e gol. Alege un tort sau trimite-ne o poză.', 422)
+
+  const lead = leadDays(items, !!request)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || Number.isNaN(parseISO(form.date).getTime()) || !isSelectable(parseISO(form.date), lead))
+    return NextResponse.json({ error: 'Ziua aleasă nu mai e disponibilă.', errors: { date: 'Alege altă zi din calendar.' } }, { status: 422 })
+  if (!slotsFor(form.date).includes(form.slot))
+    return NextResponse.json({ error: 'Intervalul ales nu e disponibil.', errors: { slot: 'Alege alt interval.' } }, { status: 422 })
+
+  if (!telegramReady()) {
+    console.error('[comanda] lipsesc TELEGRAM_BOT_TOKEN sau TELEGRAM_CHAT_ID')
+    return fail(`Comenzile online nu sunt încă active. Sună-ne la ${site.phone}.`, 503)
+  }
+
+  const phone = normalizePhone(form.phone)!
+  const ref = /^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(str(body.ref, 40)) ? str(body.ref, 40) : crypto.randomUUID()
+  const id = `BZ-${form.date.slice(8)}${form.date.slice(5, 7)}-${ref.slice(0, 4).toUpperCase()}`
+  const total = cartTotal(items)
+  const hash = createHash('sha256').update(JSON.stringify([form, items, request])).update(Buffer.concat(userPhotos)).digest('hex')
+
+  try {
+    const out = await orders.run(ref, hash, async (again) => {
+      const n0 = userPhotos.length
+      const what = request ? (n0 === 1 ? 'poza după care vrea tortul' : 'pozele după care vrea tortul') : n0 === 1 ? 'poză de la client' : 'poze de la client'
+      const album: Photo[] = userPhotos.map((data, k) => ({ data, caption: k === 0 ? `${id}: ${what}` : '' }))
+      const lines: string[] = [
+        again ? `🔁 <b>Precomandă schimbată ${id}</b>` : `🎂 <b>Precomandă nouă ${id}</b>`,
+        ...(again ? ['Înlocuiește mesajul de dinainte cu același număr.'] : []),
+        '',
+        `👤 <b>${esc(form.firstName)} ${esc(form.lastName)}</b>`,
+        `📞 ${phone}`,
+        `📅 <b>${formatDate(form.date)}</b>, ${esc(form.slot)}`,
+        form.method === 'livrare' ? `🚗 Livrare: ${esc(form.address)}` : '🏠 Ridicare din atelier',
+      ]
+      if (form.notes) lines.push(`💬 ${esc(form.notes)}`)
+      if (n0) lines.push(`📎 ${n0 === 1 ? 'O poză de la client, mai jos' : `${n0} poze de la client, mai jos`}`)
+      if (request) {
+        lines.push('', '🖼 <b>Tort după poza clientului</b>')
+        if (request.notes.length) {
+          lines.push('Ce vrea altfel (numerele sunt pe poză):')
+          for (const k of request.notes) lines.push(`   ${k.n}. ${k.text ? esc(k.text) : 'fără explicație, întreabă-l'}${n0 > 1 ? ` (poza ${k.photo})` : ''}`)
+        }
+        if (request.text) lines.push(`   Text pe tort: „${esc(request.text)}”`)
+        if (request.colors.length) lines.push(`   Culori: ${request.colors.join(', ')} (sunt și pe poză, în colț)`)
+        lines.push(
+          `   Greutate: ${request.weight ? `${formatKg(Number(request.weight))}, ${portions(Number(request.weight))} porții` : 'vrea sfat'}`,
+          `   Gust: ${request.flavour ? flavourById[request.flavour].name : 'vrea sfat'}`,
+          '   Preț: de stabilit la telefon',
+        )
+        if (request.description) lines.push(`   ${esc(request.description)}`)
+      }
+      lines.push('')
+      items.forEach((i, n) => {
+        lines.push(`<b>${n + 1}. ${esc(cakeBySlug[i.slug].name)}</b>${i.qty > 1 ? ` × ${i.qty}` : ''}`, `   ${formatKg(i.weight)}, ${flavourById[i.flavour].name}`)
+        if (i.message) lines.push(`   Mesaj: „${esc(i.message)}”`)
+        lines.push(`   ${formatLei(itemPrice(i) * i.qty)}`, '')
+      })
+      if (items.length) lines.push(`💰 <b>Total estimativ${request ? ' (fără tortul după poză)' : ''}: ${formatLei(total)}</b>`)
+      const to = await notify(lines.join('\n'), [
+        { text: 'WhatsApp', url: `https://wa.me/${phone.slice(1)}` },
+        { text: 'Telegram', url: `https://t.me/${phone}` },
+      ])
+      if (album.length) after(() => sendPhotos(to, album).catch((e) => console.error('[comanda] poze', e)))
+      return { id, total }
+    })
+    return NextResponse.json({ ok: true, ...out })
+  } catch (e) {
+    console.error('[comanda]', e)
+    return fail(`Nu am putut trimite comanda. Încearcă din nou sau sună la ${site.phone}.`, 502)
+  }
+}

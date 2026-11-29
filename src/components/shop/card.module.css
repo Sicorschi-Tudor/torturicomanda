@@ -1,0 +1,23 @@
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 24px; background: #fff; border: 1px solid var(--linie); transition: box-shadow 0.5s var(--ease), border-color 0.4s, transform 0.6s var(--ease); }
+.stage { position: relative; display: block; aspect-ratio: 1 / 1.06; overflow: hidden; border-radius: 23px 23px 0 0; }
+.wedge { position: absolute; left: 7%; right: 7%; bottom: 0; top: 12%; clip-path: inset(100% 0 0 0); transition: clip-path 0.7s var(--ease); }
+.wedge svg { position: absolute; left: 0; right: 0; bottom: -6%; width: 100%; height: 100%; }
+.cake { position: absolute; left: 13%; right: 13%; top: 11%; bottom: 7%; display: flex; align-items: flex-end; justify-content: center; transition: transform 0.75s var(--ease); transform-origin: 50% 100%; }
+.cake::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -2.6%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 16, 14, 0.3), transparent); z-index: -1; }
+.cake img { width: auto; max-width: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 12px rgba(20, 16, 14, 0.14)); }
+.text { padding: 20px 24px 24px; }
+.text h3 { font-family: var(--font-text); font-weight: 500; font-size: 1.1rem; line-height: 1.3; letter-spacing: 0; }
+.text p { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; color: var(--text-2); }
+.text b { font-weight: 400; color: var(--text); }
+.add { position: absolute; right: 14px; top: 14px; opacity: 0; transform: translateY(8px) scale(0.8); transition: opacity 0.3s, transform 0.5s var(--spring), background 0.3s, color 0.3s; }
+.add[data-ok='true'] { color: #fff; background: var(--negru); opacity: 1; transform: none; }
+.add:focus-visible { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .card:hover { border-color: transparent; box-shadow: 0 30px 70px -30px rgba(20, 16, 14, 0.28), 0 4px 18px rgba(20, 16, 14, 0.05); transform: translateY(-4px); }
+  .card:hover .wedge { clip-path: inset(0); }
+  .card:hover .cake { transform: translateY(-2.4%) scale(1.06); }
+  .card:hover .add { opacity: 1; transform: none; }
+  .card .add:hover { transform: scale(1.1); }
+}
+@media (hover: none) { .add { opacity: 1; transform: none; } .wedge { clip-path: inset(0); } }
+@media (max-width: 760px) { .card { border-radius: 20px; } .stage { border-radius: 19px 19px 0 0; } .text { padding: 13px 14px 16px; } .text h3 { font-size: 0.98rem; } .text p { font-size: 0.87rem; flex-direction: column; gap: 0; } .add { right: 8px; top: 8px; width: 44px; height: 44px; } }

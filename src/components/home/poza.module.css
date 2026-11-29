@@ -1,0 +1,4 @@
+.root { padding: var(--sect) 0; overflow: clip; scroll-margin-top: 40px; }
+.head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 20px clamp(30px, 5vw, 90px); align-items: end; margin-bottom: clamp(30px, 4vw, 60px); }
+.head p { font-size: var(--t-lead); color: var(--text-2); line-height: 1.6; max-width: 46ch; justify-self: end; }
+@media (max-width: 900px) { .head { grid-template-columns: 1fr; } .head p { justify-self: start; } }

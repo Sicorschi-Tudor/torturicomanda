@@ -1,0 +1,4 @@
+.grid { display: grid; gap: clamp(12px, 1.8vw, 26px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid[data-cols='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .grid, .grid[data-cols='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .grid, .grid[data-cols='4'] { gap: 10px; } }

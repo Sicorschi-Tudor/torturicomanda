@@ -1,0 +1,9 @@
+.dock { display: none; }
+@media (max-width: 620px) {
+  .dock { display: block; position: fixed; z-index: 80; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom)); transition: transform 0.55s var(--ease); }
+  .dock[data-hide='true'] { transform: translateY(190%); }
+  .bar { --lens: linear-gradient(180deg, rgba(120, 120, 128, 0.14), rgba(120, 120, 128, 0.22)); --lens-umbra: inset 0 0 8px rgba(255, 255, 255, 0.6), inset 0 0 0 0.5px rgba(0, 0, 0, 0.05); --lens-pad: 5px; width: 100%; height: 68px; padding: 0 5px; border-radius: 34px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5)); box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.5), 0 18px 40px -14px rgba(0, 0, 0, 0.42), 0 0 0 0.5px rgba(0, 0, 0, 0.06); }
+  .bar > a, .bar > button { flex: 1; min-width: 0; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 0.72rem; font-weight: 500; }
+  .bar i:not([aria-hidden]) { position: relative; display: grid; }
+  .bar b { position: absolute; top: -6px; right: -11px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--negru); color: #fff; font-size: 0.68rem; display: grid; place-items: center; }
+}

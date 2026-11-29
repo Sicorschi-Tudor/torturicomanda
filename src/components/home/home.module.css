@@ -1,0 +1,36 @@
+.lead { font-size: var(--t-lead); color: var(--text-2); line-height: 1.6; max-width: 42ch; }
+.center { text-align: center; margin-inline: auto; }
+.vitrina { padding: var(--sect) 0 clamp(30px, 4vw, 60px); }
+.rand { margin-top: clamp(34px, 4.4vw, 68px); }
+.dupa { display: flex; justify-content: center; margin-top: clamp(30px, 3.6vw, 54px); }
+
+.cum { padding: var(--sect) 0; scroll-margin-top: 30px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(40px, 5vw, 80px); }
+.steps li { position: relative; padding: 34px clamp(16px, 2.2vw, 40px) 0 0; }
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--linie); }
+.bar i { position: absolute; inset: 0; background: var(--negru); }
+.num { display: block; font-size: clamp(3.4rem, 5.4vw, 5.4rem); line-height: 1; }
+.steps h3 { font-family: var(--font-text); font-weight: 600; font-size: 1.18rem; line-height: 1.3; letter-spacing: 0; margin: 26px 0 10px; }
+.steps p { color: var(--text-2); max-width: 30ch; }
+
+.contact { padding: 0 0 clamp(56px, 7vw, 110px); scroll-margin-top: 110px; }
+.contactGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 110px); align-items: end; padding-top: clamp(20px, 3vw, 50px); }
+.contactGrid h2 { max-width: 13ch; margin-bottom: 22px; }
+.contactForm { display: grid; gap: 10px; }
+.callForm { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; padding: 7px; border: 1px solid var(--linie); border-radius: 34px; transition: border-color 0.2s, box-shadow 0.2s; }
+.callForm:focus-within { border-color: var(--negru); box-shadow: 0 0 0 1px var(--negru); }
+.callForm input:not([class]) { min-width: 0; min-height: 54px; padding: 0 20px; border: 0; border-radius: 27px; background: transparent; outline: 0; }
+.callForm input:not([class]) + input:not([class]) { border-left: 1px solid var(--linie); border-radius: 0; }
+.okMsg { display: flex; align-items: center; gap: 14px; padding: 10px 24px 10px 10px; border: 1px solid var(--linie); border-radius: 34px; font-weight: 500; }
+.okMsg i { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--negru); color: #fff; }
+.errMsg { color: #b3261e; font-weight: 500; padding-left: 20px; }
+
+@media (max-width: 1000px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 46px; } .contactGrid { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .steps { grid-template-columns: 1fr; row-gap: 30px; }
+  .steps li { display: grid; grid-template-columns: 66px 1fr; padding-top: 22px; }
+  .steps .num { grid-row: 1 / span 2; font-size: 3rem; }
+  .steps h3 { margin: 6px 0 6px; }
+  .callForm { grid-template-columns: 1fr; border-radius: 28px; }
+  .callForm input:not([class]) + input:not([class]) { border-left: 0; border-top: 1px solid var(--linie); }
+}

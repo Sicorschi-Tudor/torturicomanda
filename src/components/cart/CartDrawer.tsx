@@ -1,0 +1,96 @@
+'use client'
+import Image from 'next/image'
+import { useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
+import { hydrate } from '@/lib/storage'
+import { useCart } from '@/store/cart'
+import { cartTotal, formatKg, formatLei, itemPrice } from '@/lib/price'
+import { describeItem } from '@/lib/describe'
+import { Camera, Close, Minus, Plus, Trash } from '@/components/ui/icons'
+import { BtnLink } from '@/components/ui/Btn'
+import { useGlaze } from '@/components/shell/Glaze'
+import s from './cart.module.css'
+
+export function CartDrawer() {
+  const { items, open, setOpen, setQty, remove } = useCart()
+  const { lenis } = useGlaze()
+  const pathname = usePathname()
+  const ref = useRef<HTMLDivElement>(null)
+  const back = useRef<HTMLElement | null>(null)
+
+  useEffect(() => { hydrate(useCart, true) }, [])
+  useEffect(() => { setOpen(false) }, [pathname, setOpen])
+  useEffect(() => {
+    if (open) {
+      back.current = document.activeElement as HTMLElement
+      lenis()?.stop()
+      ref.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
+    } else {
+      lenis()?.start()
+      back.current?.focus?.({ preventScroll: true })
+    }
+    const key = (e: KeyboardEvent) => {
+      if (!open) return
+      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Tab') {
+        const f = [...ref.current!.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')]
+        const first = f[0], last = f[f.length - 1]
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      }
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [open, lenis, setOpen])
+
+  return (
+    <div className={s.root} data-open={open} inert={!open}>
+      <div className={s.veil} onClick={() => setOpen(false)} />
+      <aside ref={ref} className={s.panel} role="dialog" aria-modal="true" aria-label="Coșul tău" data-lenis-prevent>
+        <div className={s.head}>
+          <h2 className={s.title}>Coșul tău</h2>
+          <button className="rotund" onClick={() => setOpen(false)} aria-label="Închide coșul"><Close /></button>
+        </div>
+        {items.length === 0 ? (
+          <div className={s.empty}>
+            <p>Încă nu ai ales nimic. Ia un tort din vitrină sau arată-ne o poză.</p>
+            <BtnLink wide href="/torturi" onClick={() => setOpen(false)}>Vezi torturile</BtnLink>
+            <BtnLink wide tone="lumina" href="/comanda?mod=poza" icon={<Camera size={20} />} onClick={() => setOpen(false)}>Trimite o poză</BtnLink>
+          </div>
+        ) : (
+          <>
+            <ul className={s.list}>
+              {items.map((i) => {
+                const d = describeItem(i)
+                return (
+                  <li key={i.key} className={s.item}>
+                    <div className={s.pic}>{d.image && <Image src={d.image} alt="" width={200} height={200} />}</div>
+                    <div className={s.info}>
+                      <strong>{d.title}</strong>
+                      <span>{formatKg(d.weight)}, {d.flavour}</span>
+                      {d.message && <span>„{d.message}”</span>}
+                      <div className={s.row}>
+                        <div className={s.qty}>
+                          <button onClick={() => setQty(i.key, i.qty - 1)} disabled={i.qty <= 1} aria-label="Mai puțin"><Minus size={16} /></button>
+                          <b>{i.qty}</b>
+                          <button onClick={() => setQty(i.key, i.qty + 1)} aria-label="Mai mult"><Plus size={16} /></button>
+                        </div>
+                        <b className={s.price}>{formatLei(itemPrice(i) * i.qty)}</b>
+                        <button className={s.del} onClick={() => remove(i.key)} aria-label={`Scoate ${d.title}`}><Trash size={18} /></button>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className={s.foot}>
+              <div className={s.total}><span>Total estimativ</span><b>{formatLei(cartTotal(items))}</b></div>
+              <BtnLink wide href="/comanda" onClick={() => setOpen(false)}>Lasă precomanda</BtnLink>
+              <p>Plătești la ridicare sau la livrare. Te sunăm să confirmăm.</p>
+            </div>
+          </>
+        )}
+      </aside>
+    </div>
+  )
+}
