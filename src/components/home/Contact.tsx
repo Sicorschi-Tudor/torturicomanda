@@ -58,7 +58,7 @@ export function Contact() {
             <a className={`btn ${s.tel}`} href={`tel:${site.phoneRaw}`}><Phone size={20} /><span>{site.phone}</span></a>
             <ChatLinks className="btn lumina" size={21} />
           </div>
-          <p className={s.where}><a href={site.map} target="_blank" rel="noopener noreferrer"><Pin size={19} />{t(site.address)}</a><span>{t('În fiecare zi')}, {site.hours[1]!.join('–')}</span><a href={`mailto:${site.email}`}><Mail size={19} />{site.email}</a></p>
+          <p className={s.where}><a href={site.map} target="_blank" rel="noopener noreferrer"><Pin size={19} />{t(site.address)}</a><span>{t('În fiecare zi')}, {site.hours[1]!.join('–')}</span><span>{t('Comenzi pe site')}: {t('non-stop')}</span><a href={`mailto:${site.email}`}><Mail size={19} />{site.email}</a></p>
           <p className={s.where}><SocialLinks size={19} /></p>
         </div>
       </div>

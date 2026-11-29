@@ -28,7 +28,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+/* pagina se derulează doar sus-jos */
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; overflow-x: hidden; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: clip; }
@@ -53,7 +54,8 @@ section[tabindex='-1']:focus { outline: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; left: 16px; top: -80px; z-index: 300; background: var(--negru); color: #fff; padding: 12px 18px; border-radius: 12px; transition: top 0.2s; }
 .skip:focus { top: 16px; }
-.cuv { display: inline-block; overflow: clip; overflow-clip-margin: 0.16em; vertical-align: top; }
+/* marginea care ascunde cuvântul lasă loc pentru codițe (g, ș, ț); Safari nu știe overflow-clip-margin */
+.cuv { display: inline-block; overflow: hidden; overflow: clip; padding: 0.22em 0.16em; margin: -0.22em -0.16em; vertical-align: top; }
 
 /* ---------- sticlă lichidă ---------- */
 .glass { position: relative; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14)); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.14), 0 18px 46px -20px rgba(0, 0, 0, 0.34); }

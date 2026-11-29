@@ -1,4 +1,4 @@
-.root { position: relative; overflow: clip; background: #fff; }
+.root { position: relative; overflow: hidden; overflow: clip; background: #fff; }
 .hero { background: var(--hartie); }
 .grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(400px, 0.88fr); gap: clamp(24px, 5vw, 100px); align-items: start; min-height: min(100svh, 1080px); padding-top: 116px; padding-bottom: 56px; }
 .stage { position: sticky; top: 108px; height: min(76svh, 54vw, 780px); min-height: 500px; }

@@ -8,11 +8,11 @@ import { readJson } from '@/lib/body'
 import { longDate, portionsText } from '@/i18n'
 import { isSelectable, parseISO, slotsFor, todayInChisinau } from '@/lib/dates'
 import { Once } from '@/lib/once'
-import { cartTotal, catalogParts, formatKg, formatLei, itemPrice, leadDays } from '@/lib/price'
+import { cartTotal, catalogParts, deliveryFee, formatKg, formatLei, itemPrice, leadDays } from '@/lib/price'
 import { ipOf, limited } from '@/lib/ratelimit'
 import { cleanItems, cleanPhotos, cleanRequest } from '@/lib/sanitize'
 import { esc, notify, sendPhotos, telegramReady, type Photo } from '@/lib/telegram'
-import type { OrderForm } from '@/lib/types'
+import type { OrderForm, Zone } from '@/lib/types'
 import { normalizePhone, validateForm, validateRequest } from '@/lib/validate'
 
 export const runtime = 'nodejs'
@@ -20,6 +20,8 @@ export const maxDuration = 60
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status })
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+const zones: Zone[] = ['chisinau', 'suburbii']
+const zoneName = { chisinau: 'Chișinău', suburbii: 'suburbii', '': 'zonă nealeasă, întreabă clientul' }
 /** „peste 8 zile”, ca să se vadă dintr-o privire cât de grabnic e */
 const inDays = (iso: string) => {
   const n = Math.round((parseISO(iso).getTime() - todayInChisinau().getTime()) / 86_400_000)
@@ -27,7 +29,7 @@ const inDays = (iso: string) => {
 }
 /** alergii și interdicții, în română, rusă și engleză; „alergător” și „alergăm” nu contează */
 const FOOD = /al+erg(?![aăâ])|anafila|intoleran|celiac|gluten|lacto[zs]|diabet|ал+ерг|ал+ерж|анафила|непереносим|целиак|глют[еэ]н|лактоз|диабет/i
-const orders = new Once<{ id: string; total: number }>()
+const orders = new Once<{ id: string; total: number; fee: number | null }>()
 
 export async function POST(req: Request) {
   const read = await readJson(req, MAX_BODY + 200_000)
@@ -42,7 +44,7 @@ export async function POST(req: Request) {
   const f = (body.form ?? {}) as Record<string, unknown>
   const form: OrderForm = {
     firstName: str(f.firstName, 60), lastName: str(f.lastName, 60), phone: str(f.phone, 24), date: str(f.date, 10), slot: str(f.slot, 20),
-    method: f.method === 'livrare' ? 'livrare' : 'ridicare', address: str(f.address, 160), notes: str(f.notes, 600),
+    method: f.method === 'livrare' ? 'livrare' : 'ridicare', zone: zones.find((z) => z === f.zone) ?? '', address: str(f.address, 160), notes: str(f.notes, 600),
   }
   const wantsRequest = body.request !== undefined && body.request !== null
   const request = wantsRequest ? cleanRequest(body.request) : null
@@ -71,7 +73,11 @@ export async function POST(req: Request) {
   const ref = /^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(str(body.ref, 40)) ? str(body.ref, 40) : crypto.randomUUID()
   // numărul vine din încercare, nu din zi: rămâne același și dacă clientul schimbă ziua
   const id = `CT-${ref.slice(0, 6).toUpperCase()}`
-  const total = cartTotal(items)
+  const sum = cartTotal(items)
+  // livrarea o socotim aici, nu după ce trimite browserul
+  const fee = form.method === 'livrare' ? deliveryFee(form.zone, sum) : 0
+  const total = items.length ? sum + (fee ?? 0) : 0
+  const free = formatLei(site.delivery.freeFrom)
   const hash = createHash('sha256').update(JSON.stringify([form, items, request])).update(Buffer.concat(userPhotos)).digest('hex')
 
   try {
@@ -85,7 +91,7 @@ export async function POST(req: Request) {
         `👤 <b>${esc(form.firstName)} ${esc(form.lastName)}</b>`,
         `📞 ${phone}`,
         `📅 <b>${longDate('ro', form.date)}</b>, ${esc(form.slot)} (${inDays(form.date)})`,
-        form.method === 'livrare' ? `🚗 Livrare: ${esc(form.address)}` : '🏠 Ridicare din atelier',
+        form.method === 'livrare' ? `🚗 <b>Livrare, ${zoneName[form.zone]}:</b> ${esc(form.address)}` : '🏠 Ridicare din atelier',
       ]
       if (body.lang === 'ru') lines.push('🌐 Comandă făcută în rusă: vorbește cu clientul în rusă')
       if (form.notes) lines.push(`💬 <b>Mențiuni:</b> ${esc(form.notes)}`)
@@ -112,13 +118,19 @@ export async function POST(req: Request) {
         const p = catalogParts(i.slug, i.weight, i.flavour)
         lines.push(`${formatLei(itemPrice(i) * i.qty)}${p.decor ? ` (tort ${formatLei(p.base)} + decor ${formatLei(p.decor)}${i.qty > 1 ? ' bucata' : ''})` : i.qty > 1 ? ` (${formatLei(p.total)} bucata)` : ''}`, '')
       })
+      if (form.method === 'livrare') {
+        if (items.length) lines.push(`Torturi din vitrină: ${formatLei(sum)}`)
+        lines.push(fee === null ? `Livrare: ${formatLei(site.delivery.chisinau)} în Chișinău, ${formatLei(site.delivery.suburbii)} în suburbii, gratuită de la ${free}`
+          : fee ? `Livrare: ${formatLei(fee)}${request ? `, gratuită dacă toată comanda ajunge la ${free}` : ''}`
+            : `Livrare: gratuită, comanda e de cel puțin ${free}`)
+      }
       if (items.length) lines.push(`💰 <b>Total estimativ${request ? ' (fără tortul după poză)' : ''}: ${formatLei(total)}</b>`)
       const to = await notify(lines.join('\n'), [
         { text: 'WhatsApp', url: `https://wa.me/${phone.slice(1)}` },
         { text: 'Telegram', url: `https://t.me/${phone}` },
       ])
       if (album.length) after(() => sendPhotos(to, album, t0).catch((e) => console.error('[comanda] poze', e)))
-      return { id, total }
+      return { id, total, fee }
     })
     return NextResponse.json({ ok: true, ...out })
   } catch (e) {

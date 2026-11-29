@@ -15,7 +15,7 @@ export function SplitTitle({ as: Tag = 'h2', children, className, id }: { as?: E
   return (
     <Tag ref={ref} className={className} id={id} aria-label={children}>
       {children.split(' ').map((w, i) => (
-        <span key={i} aria-hidden="true"><span className="cuv" style={{ overflowClipMargin: '0.22em' }}><span data-w style={{ display: 'inline-block' }}>{w}</span></span>{' '}</span>
+        <span key={i} aria-hidden="true"><span className="cuv"><span data-w style={{ display: 'inline-block' }}>{w}</span></span>{' '}</span>
       ))}
     </Tag>
   )

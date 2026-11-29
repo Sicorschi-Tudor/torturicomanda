@@ -7,9 +7,9 @@ import { site } from '@/config/site'
 import { useLang } from '@/i18n/client'
 import { isSelectable, parseISO, slotsFor } from '@/lib/dates'
 import { describeItem } from '@/lib/describe'
-import { cartTotal, itemPrice, leadDays } from '@/lib/price'
+import { cartTotal, deliveryFee, itemPrice, leadDays } from '@/lib/price'
 import { gsap, reduced } from '@/lib/gsap'
-import type { OrderForm } from '@/lib/types'
+import type { OrderForm, Zone } from '@/lib/types'
 import { hydrate } from '@/lib/storage'
 import { validateForm, validateRequest, type FormErrors } from '@/lib/validate'
 import { useCart } from '@/store/cart'
@@ -25,7 +25,7 @@ import { Calendar } from './Calendar'
 import { Done, type DoneProps } from './Done'
 import s from './checkout.module.css'
 
-const blank: OrderForm = { firstName: '', lastName: '', phone: '', date: '', slot: '', method: 'ridicare', address: '', notes: '' }
+const blank: OrderForm = { firstName: '', lastName: '', phone: '', date: '', slot: '', method: 'ridicare', zone: 'chisinau', address: '', notes: '' }
 const KEY = 'chocotort-client'
 const DRAFT = 'chocotort-ciorna'
 const REF = 'chocotort-ref'
@@ -73,6 +73,9 @@ export function Checkout() {
   const wants = mode || only
   const lead = leadDays(items, wants)
   const total = cartTotal(items)
+  const { chisinau, suburbii, freeFrom } = site.delivery
+  const fee = f.method === 'livrare' ? deliveryFee(f.zone, total) ?? 0 : 0
+  const left = freeFrom - total
 
   useEffect(() => {
     hydrate(useCart, true)
@@ -84,7 +87,7 @@ export function Checkout() {
       const d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null')
       const x = d ?? JSON.parse(localStorage.getItem(KEY) || '{}')
       const str = (v: unknown) => (typeof v === 'string' ? v : '')
-      setF((v) => ({ ...v, firstName: str(x.firstName), lastName: str(x.lastName), phone: str(x.phone), address: str(x.address), notes: str(x.notes), method: x.method === 'livrare' ? 'livrare' : 'ridicare', date: /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '', slot: str(x.slot) }))
+      setF((v) => ({ ...v, firstName: str(x.firstName), lastName: str(x.lastName), phone: str(x.phone), address: str(x.address), notes: str(x.notes), method: x.method === 'livrare' ? 'livrare' : 'ridicare', zone: x.zone === 'suburbii' ? 'suburbii' : 'chisinau', date: /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '', slot: str(x.slot) }))
     } catch {}
   }, [])
   // o legătură nouă spre pagina asta începe o comandă nouă
@@ -151,9 +154,9 @@ export function Checkout() {
         sessionStorage.removeItem(DRAFT)
         sessionStorage.removeItem(REF)
         // o reîncărcare arată tot confirmarea, nu formularul gol
-        sessionStorage.setItem(SENT, JSON.stringify({ id: j.id, total: j.total, form: f, request: wants, photos: [] }))
+        sessionStorage.setItem(SENT, JSON.stringify({ id: j.id, total: j.total, fee: j.fee, form: f, request: wants, photos: [] }))
       } catch {}
-      setDone({ id: j.id, total: j.total, form: f, request: wants, photos: list })
+      setDone({ id: j.id, total: j.total, fee: j.fee, form: f, request: wants, photos: list })
       history.replaceState(null, '', href(`/comanda?gata=${encodeURIComponent(j.id)}`))
       setMode(false)
       setF((x) => ({ ...x, date: '', slot: '', notes: '' }))
@@ -255,10 +258,21 @@ export function Checkout() {
               <h2 id="c3">{t('Cum ajunge la tine')}</h2>
               <div className={s.body}>
                 <div className={s.method} role="radiogroup" aria-labelledby="c3">
-                  {([['ridicare', 'Îl ridic eu', site.address], ['livrare', 'Livrare', site.delivery.note]] as const).map(([id, n, x]) => (
-                    <label key={id} data-on={f.method === id}><input type="radio" className="sr" name="m" checked={f.method === id} onChange={() => up({ method: id })} /><i aria-hidden="true" /><b>{t(n)}</b><small>{t(x)}</small></label>
+                  {([['ridicare', 'Îl ridic eu', site.address], ['livrare', 'Livrare', '']] as const).map(([id, n, x]) => (
+                    <label key={id} data-on={f.method === id}><input type="radio" className="sr" name="m" checked={f.method === id} onChange={() => up({ method: id })} /><i aria-hidden="true" /><b>{t(n)}</b><small>{x ? t(x) : t('{a} în Chișinău, {b} în suburbii, gratuită de la {c}', { a: lei(chisinau), b: lei(suburbii), c: lei(freeFrom) })}</small></label>
                   ))}
                 </div>
+                {f.method === 'livrare' && (
+                  <div className={s.zone}>
+                    <span className="eticheta" id="c3z">{t('Unde livrăm')}</span>
+                    <div className={s.method} role="radiogroup" aria-labelledby="c3z">
+                      {([['chisinau', 'Chișinău', chisinau], ['suburbii', 'Suburbiile Chișinăului', suburbii]] as [Zone, string, number][]).map(([id, n, p]) => (
+                        <label key={id} data-on={f.zone === id}><input type="radio" className="sr" name="z" checked={f.zone === id} onChange={() => up({ zone: id })} /><i aria-hidden="true" /><b>{t(n)}</b><small>{left <= 0 ? t('gratuită') : lei(p)}</small></label>
+                      ))}
+                    </div>
+                    <p className={s.note}>{left <= 0 ? t('De la {p}, livrarea e gratuită.', { p: lei(freeFrom) }) : wants ? t('Dacă toată comanda ajunge la {p}, livrarea e gratuită.', { p: lei(freeFrom) }) : t('Încă {p} și livrarea e gratuită.', { p: lei(left) })}</p>
+                  </div>
+                )}
                 {f.method === 'livrare' && <div className="camp" data-f="address"><label htmlFor="ad">{t('Adresa')}</label><input id="ad" autoComplete="street-address" value={f.address} maxLength={160} onChange={(e) => up({ address: e.target.value })} aria-invalid={!!err.address} aria-describedby={d('address')} /><Err k="address" err={err} /></div>}
                 <div className="camp"><label htmlFor="no">{t('Mențiuni')} <span className={s.opt}>{t('(opțional)')}</span></label><textarea id="no" value={f.notes} maxLength={600} placeholder={t('Alergii, un detaliu important, cum te găsim')} onChange={(e) => up({ notes: e.target.value })} /></div>
               </div>
@@ -320,8 +334,14 @@ export function Checkout() {
               })}
             </ul>
             {!wants && photos.length > 0 && <p className={s.attach}><Camera size={18} />{tn(photos.length, 'O poză atașată', '{n} poze atașate')}</p>}
-            {!only && <div className={s.tot}><span>{wants ? t('Din vitrină, estimativ') : t('Total estimativ')}</span><Price value={total} className={s.totV} /></div>}
-            <p className={s.note}>{f.method === 'livrare' ? t('Prețul final îl confirmăm la telefon, împreună cu livrarea.') : t('Prețul final îl confirmăm la telefon.')}</p>
+            {f.method === 'livrare' && (
+              <dl className={s.rows}>
+                {!only && <div><dt>{wants ? t('Din vitrină') : t('Torturi')}</dt><dd>{lei(total)}</dd></div>}
+                <div><dt>{t('Livrare, {z}', { z: t(f.zone === 'suburbii' ? 'suburbii' : 'Chișinău') })}</dt><dd>{fee ? lei(fee) : t('gratuită')}</dd></div>
+              </dl>
+            )}
+            {!only && <div className={s.tot}><span>{wants ? t('Estimativ, fără tortul după poză') : t('Total estimativ')}</span><Price value={total + fee} className={s.totV} /></div>}
+            <p className={s.note}>{t('Prețul final îl confirmăm la telefon.')}</p>
           </aside>
         </div>
       </div>

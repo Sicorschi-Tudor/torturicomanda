@@ -56,7 +56,7 @@
 /* numele și prețul, pe masă */
 .pillPos { position: absolute; left: var(--cx); bottom: clamp(18px, 3.2vh, 34px); translate: -50% 0; width: max-content; pointer-events: auto; }
 .pill { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 18px 0 24px; border-radius: 26px; white-space: nowrap; color: #33101b; background: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.4)); -webkit-backdrop-filter: blur(18px) saturate(112%); backdrop-filter: blur(18px) saturate(112%); transition: background 0.4s; }
-.mask { overflow: clip; display: block; }
+.mask { overflow: hidden; overflow: clip; display: block; }
 .pill b, .pill em { display: block; }
 .pill b { font-weight: 500; }
 .pill em { font-style: normal; padding-left: 12px; border-left: 1px solid rgba(51, 16, 27, 0.3); }

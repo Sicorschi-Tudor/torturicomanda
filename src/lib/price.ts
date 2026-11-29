@@ -1,7 +1,8 @@
 import { kg, lei } from '@/i18n'
 import { base, decor } from '@/data/preturi'
+import { site } from '@/config/site'
 import { cakeBySlug } from '@/data/torturi'
-import type { CartItem } from './types'
+import type { CartItem, Zone } from './types'
 
 /** tortul simplu, cu textul pe el, și decorul din poză, separat */
 export function catalogParts(slug: string, weight: number, flavour: string): { base: number; decor: number; total: number } {
@@ -22,6 +23,9 @@ export const plain = (id: string, kg: number): number => base[id]?.[kg] ?? 0
 export const itemPrice = (i: CartItem): number => catalogPrice(i.slug, i.weight, i.flavour)
 
 export const cartTotal = (items: CartItem[]) => items.reduce((s, i) => s + itemPrice(i) * i.qty, 0)
+
+/** costul livrării la o comandă de atâția lei; null = nu știm zona */
+export const deliveryFee = (zone: Zone, total: number): number | null => (total >= site.delivery.freeFrom ? 0 : zone ? site.delivery[zone] : null)
 
 /** Un tort după poză se discută întâi la telefon, deci cere mai mult timp. */
 export const REQUEST_LEAD = 4

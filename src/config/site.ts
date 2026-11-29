@@ -37,7 +37,8 @@ export const site = {
     { label: 'TikTok', href: 'https://www.tiktok.com/@chocotort.md' },
   ],
 
-  /** 0 = duminică … 6 = sâmbătă. `null` = închis (ziua nu poate fi aleasă în calendar). */
+  /** Programul atelierului. Comenzile pe site se primesc la orice oră, în orice zi.
+   *  0 = duminică … 6 = sâmbătă. `null` = închis (ziua nu poate fi aleasă în calendar). */
   hours: {
     1: ['09:00', '21:00'],
     2: ['09:00', '21:00'],
@@ -56,10 +57,8 @@ export const site = {
 
   timeSlots: ['09:00–12:00', '12:00–15:00', '15:00–18:00', '18:00–21:00'],
 
-  delivery: {
-    /** Costul se comunică la confirmare, în funcție de adresă. */
-    note: 'Costul livrării îl confirmăm la telefon, după adresă.',
-  },
+  /** Livrarea, în lei: după zonă, gratuită de la o sumă în sus. */
+  delivery: { chisinau: 50, suburbii: 70, freeFrom: 500 },
 
   currency: 'lei',
 } as const

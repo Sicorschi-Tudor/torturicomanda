@@ -14,6 +14,9 @@ export type CartItem = CatalogItem
 /** „Tort după poza ta”: poza clientului și ce alege el pentru tort */
 export type CakeRequest = { description: string; weight: string; flavour: string; text: string }
 
+/** unde livrăm; gol = o pagină deschisă dinainte, care nu întreba */
+export type Zone = 'chisinau' | 'suburbii' | ''
+
 export type OrderForm = {
   firstName: string
   lastName: string
@@ -21,6 +24,7 @@ export type OrderForm = {
   date: string
   slot: string
   method: 'ridicare' | 'livrare'
+  zone: Zone
   address: string
   notes: string
 }

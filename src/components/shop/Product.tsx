@@ -139,7 +139,7 @@ export function Product({ slug }: { slug: string }) {
 
           <div className={s.panel}>
             <nav data-row className={s.tags} aria-label={t('Categorii')}><TLink href="/torturi">{t('Vitrina')}</TLink>{tags.map((o) => <TLink key={o.id} href={`/torturi?ocazie=${o.id}`}>{t(o.name)}</TLink>)}</nav>
-            <h1 aria-label={t(c.name)}>{t(c.name).split(' ').map((x, i) => <span key={i} aria-hidden="true"><span className="cuv" style={{ overflowClipMargin: '0.22em' }}><span data-l style={{ display: 'inline-block' }}>{x}</span></span>{' '}</span>)}</h1>
+            <h1 aria-label={t(c.name)}>{t(c.name).split(' ').map((x, i) => <span key={i} aria-hidden="true"><span className="cuv"><span data-l style={{ display: 'inline-block' }}>{x}</span></span>{' '}</span>)}</h1>
             <p data-row className={s.story}>{t(c.story)}</p>
 
             <fieldset data-row className={s.field}>

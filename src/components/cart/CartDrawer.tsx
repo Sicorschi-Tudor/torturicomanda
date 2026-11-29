@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useLang } from '@/i18n/client'
 import { hydrate } from '@/lib/storage'
 import { useCart } from '@/store/cart'
+import { site } from '@/config/site'
 import { cartTotal, itemPrice } from '@/lib/price'
 import { describeItem } from '@/lib/describe'
 import { Camera, Close, Minus, Plus, Trash } from '@/components/ui/icons'
@@ -17,6 +18,7 @@ export function CartDrawer() {
   const { lenis } = useGlaze()
   const { t, lei, kg } = useLang()
   const pathname = usePathname()
+  const total = cartTotal(items), left = site.delivery.freeFrom - total
   const ref = useRef<HTMLDivElement>(null)
   const back = useRef<HTMLElement | null>(null)
 
@@ -86,7 +88,8 @@ export function CartDrawer() {
               })}
             </ul>
             <div className={s.foot}>
-              <div className={s.total}><span>{t('Total estimativ')}</span><b>{lei(cartTotal(items))}</b></div>
+              <div className={s.total}><span>{t('Total estimativ')}</span><b>{lei(total)}</b></div>
+              <p className={s.free} data-ok={left <= 0}>{left <= 0 ? t('Livrarea e gratuită.') : t('Încă {p} și livrarea e gratuită.', { p: lei(left) })}</p>
               <BtnLink wide href="/comanda" onClick={() => setOpen(false)}>{t('Lasă precomanda')}</BtnLink>
               <p>{t('Plătești la ridicare sau la livrare. Te sunăm să confirmăm.')}</p>
             </div>

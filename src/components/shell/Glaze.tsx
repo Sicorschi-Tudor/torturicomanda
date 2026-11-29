@@ -155,6 +155,13 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
+  // pe iPhone, un câmp ajuns la margine poate muta pagina în lateral; o aducem la loc (nu și când e mărită cu degetele)
+  useEffect(() => {
+    const on = () => { if (scrollX && (visualViewport?.scale ?? 1) < 1.02) scrollTo(0, scrollY) }
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [])
+
   useEffect(() => {
     if (first.current) {
       first.current = false

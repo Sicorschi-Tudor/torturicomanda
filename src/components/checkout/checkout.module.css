@@ -44,7 +44,8 @@
 .method i { position: absolute; right: 18px; top: 20px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #bdbab3; transition: border 0.25s; }
 .method label[data-on='true'] i { border: 7px solid var(--negru); }
 .method b { font-weight: 500; }
-.method small { font-size: 0.92rem; color: var(--text-2); line-height: 1.4; }
+.method small { text-wrap: balance; font-size: 0.92rem; color: var(--text-2); line-height: 1.4; }
+.zone { display: grid; gap: 12px; }
 .also { display: flex; align-items: center; gap: 16px; padding: 10px 20px 10px 10px; border-radius: 34px; text-align: left; line-height: 1.3; border: 1px solid var(--linie); transition: border-color 0.3s; }
 .also i { width: 50px; height: 50px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--negru); color: #fff; }
 .also span { display: grid; flex: 1; }
@@ -70,6 +71,11 @@
 .tbd { margin-top: 6px; color: var(--text); font-weight: 500; }
 .clip { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .attach { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 0.95rem; }
+.rows { display: grid; gap: 8px; padding-top: 20px; border-top: 1px solid var(--linie); }
+.rows div { display: flex; justify-content: space-between; gap: 14px; }
+.rows dt { color: var(--text-2); }
+.rows dd { font-weight: 500; white-space: nowrap; }
+.rows + .tot { border-top: 0; padding-top: 0; }
 .tot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; padding-top: 20px; border-top: 1px solid var(--linie); }
 .totV { font-family: var(--font-titlu); font-size: 2.3rem; line-height: 1; white-space: nowrap; }
 @media (max-width: 1180px) { .form section { grid-template-columns: 1fr; gap: 16px; } }

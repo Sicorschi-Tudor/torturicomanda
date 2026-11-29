@@ -29,6 +29,7 @@ Fără aceste două valori, formularul îi spune clientului să sune.
 | Greutățile | `src/data/greutati.ts`, apoi cifrele din `costuri/` și `npm run preturi` |
 | Torturi, gusturi recomandate, categorii | `src/data/torturi.ts` |
 | Prețurile | `costuri/` + `npm run preturi` (mai jos), sau direct în `src/data/preturi.ts` |
+| Livrarea: prețul pe zone și de la ce sumă e gratuită | `delivery` în `src/config/site.ts` |
 | Gusturi, alergeni, straturi | `src/data/gusturi.ts` |
 | „Vrei un tort ca în poză?”: câte poze, greutăți | `src/data/cerere.ts` |
 | Traducerea rusă (cheia este textul românesc) | `src/i18n/ru.ts` |

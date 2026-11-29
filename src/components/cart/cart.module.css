@@ -1,9 +1,11 @@
-.root { position: fixed; inset: 0; z-index: 120; visibility: hidden; transition: visibility 0s 0.6s; }
+.root { position: fixed; inset: 0; z-index: 120; overflow: hidden; visibility: hidden; transition: visibility 0s 0.6s; }
 .root[data-open='true'] { visibility: visible; transition: visibility 0s; }
 .veil { position: absolute; inset: 0; background: rgba(10, 10, 11, 0.36); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; transition: opacity 0.5s; }
 .root[data-open='true'] .veil { opacity: 1; }
 .panel { position: absolute; inset: 10px 10px 10px auto; width: min(480px, calc(100% - 20px)); background: #fff; border-radius: 30px; display: flex; flex-direction: column; overflow: hidden; transform: translateX(106%); transition: transform 0.65s var(--ease); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.5); }
 .root[data-open='true'] .panel { transform: none; }
+.free { font-size: 0.95rem; color: var(--text-2); }
+.free[data-ok='true'] { color: var(--text); font-weight: 500; }
 .head { display: flex; justify-content: space-between; align-items: center; padding: 22px 20px 18px 30px; border-bottom: 1px solid var(--linie); }
 .title { font-size: 2.2rem; }
 .empty { display: grid; gap: 12px; padding: 28px 30px 30px; }

@@ -41,8 +41,9 @@ for (const f of ['src/app/api/comanda/route.ts', 'src/app/api/apel/route.ts', 's
   for (const m of src.matchAll(/(?:fail\(|error: |errors: \{ \w+: |setErr\(|\|\| |\? )[`']([A-ZĂÎȘȚ][^`']+)[`']/g)) add(m[1].replaceAll('${site.phone}', phone), f)
 }
 add('Toate', 'src/components/shop/Catalog.tsx')
+for (const k of ['Chișinău', 'suburbii', 'Suburbiile Chișinăului']) add(k, 'src/components/checkout/Checkout.tsx')
 // textele pentru echipă rămân în română
-for (const k of [...keys.keys()]) if (k.startsWith('O poză de la client') || k.startsWith('Poza ${')) keys.delete(k)
+for (const k of [...keys.keys()]) if (k.startsWith('O poză de la client') || k.startsWith('Livrare: ') || k.startsWith('Poza ${')) keys.delete(k)
 const ruSrc = readFileSync('src/i18n/ru.ts', 'utf8')
 const ru = new Set([...ruSrc.matchAll(/^\s+(?:'((?:[^'\\]|\\.)+)'|\[`([^`]+)`\]|(\w+)):/gm)].map((m) => un(m[1] ?? (m[2] ?? m[3]).replaceAll('${site.phone}', phone))))
 const missing = [...keys].filter(([k]) => !ru.has(k))

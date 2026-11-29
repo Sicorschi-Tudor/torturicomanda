@@ -35,6 +35,7 @@ export function Footer() {
             <h2>{t('Program')}</h2>
             <dl className={s.hours} data-same={same}>
               {same ? <div><dt>{t('În fiecare zi')}</dt><dd>{text(1)}</dd></div> : order.map((d) => <div key={d}><dt>{dayName(lang, d)}</dt><dd>{text(d)}</dd></div>)}
+              <div><dt>{t('Comenzi pe site')}</dt><dd>{t('non-stop')}</dd></div>
             </dl>
           </div>
         </div>

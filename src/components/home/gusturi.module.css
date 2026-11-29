@@ -1,4 +1,4 @@
-.root { padding: var(--sect) 0; scroll-margin-top: 40px; overflow: clip; }
+.root { padding: var(--sect) 0; scroll-margin-top: 40px; overflow: hidden; overflow: clip; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(30px, 4vw, 60px); }
 .head h2 { max-width: 15ch; }
 .nav { display: flex; gap: 12px; flex: none; }

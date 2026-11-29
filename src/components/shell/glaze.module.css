@@ -2,6 +2,6 @@
 .root svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .a { fill: #b98290; }
 .b { fill: var(--negru); }
-.word { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; display: grid; place-items: center; overflow: clip; overflow-clip-margin: 0; padding: 0.1em 0; font-family: var(--font-titlu); font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1.1; letter-spacing: 0.06em; color: #fff; }
+.word { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; display: grid; place-items: center; overflow: hidden; overflow: clip; overflow-clip-margin: 0; padding: 0.1em 0; font-family: var(--font-titlu); font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1.1; letter-spacing: 0.06em; color: #fff; }
 .word span { display: block; }
 @media (prefers-reduced-motion: reduce) { .root { display: none; } }
