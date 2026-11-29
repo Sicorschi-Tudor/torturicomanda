@@ -1,11 +1,14 @@
 import { kg, lei } from '@/i18n'
-import { prices } from '@/data/preturi'
-import { cakeBySlug, cakes } from '@/data/torturi'
+import { base, decor } from '@/data/preturi'
+import { cakeBySlug } from '@/data/torturi'
 import type { CartItem } from './types'
 
-export function catalogPrice(slug: string, weight: number, flavour: string): number {
-  return prices[slug]?.[weight]?.[flavour] ?? 0
+/** tortul simplu, cu textul pe el, și decorul din poză, separat */
+export function catalogParts(slug: string, weight: number, flavour: string): { base: number; decor: number; total: number } {
+  const b = base[flavour]?.[weight] ?? 0, d = decor[slug]?.[weight] ?? 0
+  return b ? { base: b, decor: d, total: b + d } : { base: 0, decor: 0, total: 0 }
 }
+export const catalogPrice = (slug: string, weight: number, flavour: string): number => catalogParts(slug, weight, flavour).total
 
 /** cel mai mic preț al tortului, la greutatea cea mai mică */
 export function catalogFrom(slug: string): number {
@@ -13,9 +16,8 @@ export function catalogFrom(slug: string): number {
   return Math.min(...cake.flavours.map((f) => catalogPrice(slug, cake.weights[0], f)))
 }
 
-/** cel mai mic preț pe kilogram din vitrină, cu acest gust, cu decorul inclus */
-const minPerKg = Object.fromEntries([...new Set(cakes.flatMap((c) => c.flavours))].map((id) => [id, Math.ceil(Math.min(...cakes.filter((c) => c.flavours.includes(id)).flatMap((c) => c.weights.map((w) => catalogPrice(c.slug, w, id) / w))) / 5) * 5]))
-export const flavourPerKg = (id: string): number => minPerKg[id]
+/** tort simplu, cu text, fără decor */
+export const plain = (id: string, kg: number): number => base[id]?.[kg] ?? 0
 
 export const itemPrice = (i: CartItem): number => catalogPrice(i.slug, i.weight, i.flavour)
 
@@ -24,11 +26,19 @@ export const cartTotal = (items: CartItem[]) => items.reduce((s, i) => s + itemP
 /** Un tort după poză se discută întâi la telefon, deci cere mai mult timp. */
 export const REQUEST_LEAD = 4
 
+/** Zile pentru un tort: cel mare cere mai mult, la fel cel făcut din două bucăți */
+export function cakeLead(slug: string, weight: number): number {
+  const c = cakeBySlug[slug]
+  if (!c) return 2
+  if (c.twoFrom && weight >= c.twoFrom) return Math.max(5, c.leadDays)
+  if (weight >= 3.5) return Math.max(5, c.leadDays + 1)
+  if (weight >= 3) return Math.max(4, c.leadDays)
+  return c.leadDays
+}
+
 /** Zile necesare înainte de ridicare */
 export function leadDays(items: CartItem[], request = false): number {
-  let d = request ? REQUEST_LEAD : 1
-  for (const i of items) d = Math.max(d, cakeBySlug[i.slug]?.leadDays ?? 2)
-  return d
+  return Math.max(request ? REQUEST_LEAD : 1, ...items.map((i) => cakeLead(i.slug, i.weight)))
 }
 
 /** formele românești, pentru mesajele către echipă; pe site se folosesc cele din useLang() */

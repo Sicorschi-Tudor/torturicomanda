@@ -23,14 +23,25 @@
 .callForm input:not([class]) + input:not([class]) { border-left: 1px solid var(--linie); border-radius: 0; }
 .okMsg { display: flex; align-items: center; gap: 14px; padding: 10px 24px 10px 10px; border: 1px solid var(--linie); border-radius: 34px; font-weight: 500; }
 .okMsg i { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--negru); color: #fff; }
+.direct { display: flex; gap: 8px; margin-top: 8px; }
+.direct :global(.btn) { flex: 1 1 auto; padding: 0 16px; gap: 10px; }
+.where { display: flex; flex-wrap: wrap; gap: 2px 22px; align-items: center; color: var(--text-2); padding-left: 6px; }
+.where + .where { margin-top: -8px; }
+.where a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; transition: text-decoration-color 0.25s, color 0.25s; }
+.where a:hover { color: var(--text); text-decoration-color: currentColor; }
 .errMsg { color: #b3261e; font-weight: 500; padding-left: 20px; }
 
-@media (max-width: 1000px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 46px; } .contactGrid { grid-template-columns: 1fr; } }
+@media (max-width: 1430px) { .direct { flex-wrap: wrap; } .direct .tel { flex: 1 1 100%; } }
+@media (min-width: 1181px) and (max-width: 1430px) { .callForm { grid-template-columns: 0.9fr 1.1fr auto; } .callForm input:not([class]) { padding: 0 12px; } }
+@media (max-width: 1180px) { .contactGrid { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 46px; } }
 @media (max-width: 620px) {
   .steps { grid-template-columns: 1fr; row-gap: 30px; }
   .steps li { display: grid; grid-template-columns: 66px 1fr; padding-top: 22px; }
   .steps .num { grid-row: 1 / span 2; font-size: 3rem; }
   .steps h3 { margin: 6px 0 6px; }
   .callForm { grid-template-columns: 1fr; border-radius: 28px; }
+  .direct { flex-wrap: wrap; } .direct :global(.btn) { flex: 1 1 28%; padding: 0 8px; gap: 8px; font-size: 0.94rem; } .direct .tel { flex: 1 1 100%; }
   .callForm input:not([class]) + input:not([class]) { border-left: 0; border-top: 1px solid var(--linie); }
 }
+@media (max-width: 420px) { .direct :global(.btn):not(.tel) { flex-direction: column; gap: 4px; height: 68px; padding: 0 4px; font-size: 0.88rem; } }

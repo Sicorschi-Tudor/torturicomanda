@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
-import { site } from '@/config/site'
+import { realSocial, site } from '@/config/site'
 import { localPath, tr, type Lang } from '@/i18n'
 import { LangProvider } from '@/i18n/client'
 import { GlazeProvider } from '@/components/shell/Glaze'
@@ -38,7 +38,9 @@ const ld = (lang: Lang) => ({
   url: site.url + localPath(lang, '/'),
   telephone: site.phoneRaw,
   email: site.email,
-  address: { '@type': 'PostalAddress', streetAddress: tr(lang, site.address), addressLocality: tr(lang, site.city), addressCountry: 'MD' },
+  sameAs: realSocial().map((x) => x.href),
+  address: { '@type': 'PostalAddress', streetAddress: tr(lang, site.address).split(',')[0], addressLocality: tr(lang, site.city), postalCode: 'MD-2026', addressCountry: 'MD' },
+  geo: { '@type': 'GeoCoordinates', latitude: 46.94232, longitude: 28.92246 },
   currenciesAccepted: 'MDL',
   openingHoursSpecification: Object.entries(site.hours).filter(([, h]) => h).map(([d, h]) => ({
     '@type': 'OpeningHoursSpecification',

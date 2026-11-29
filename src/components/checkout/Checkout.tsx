@@ -2,7 +2,6 @@
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { PHOTO_CHARS } from '@/data/cerere'
 import { flavours } from '@/data/gusturi'
 import { site } from '@/config/site'
 import { useLang } from '@/i18n/client'
@@ -11,7 +10,6 @@ import { describeItem } from '@/lib/describe'
 import { cartTotal, itemPrice, leadDays } from '@/lib/price'
 import { gsap, reduced } from '@/lib/gsap'
 import type { OrderForm } from '@/lib/types'
-import { PhotoError, bakePhoto } from '@/lib/photos'
 import { hydrate } from '@/lib/storage'
 import { validateForm, validateRequest, type FormErrors } from '@/lib/validate'
 import { useCart } from '@/store/cart'
@@ -50,6 +48,9 @@ function Err({ k, err }: { k: string; err: FormErrors }) {
   const m = err[k as keyof FormErrors]
   return m ? <span className="eroare" id={`e-${k}`} role="alert">{t(m)}</span> : null
 }
+
+/** are sens să vorbim de zile libere doar dacă există */
+const hasClosed = site.closedDates.length > 0 || Object.values(site.hours).some((h) => !h)
 
 export function Checkout() {
   const { items, clear, setQty, remove } = useCart()
@@ -133,11 +134,9 @@ export function Checkout() {
     if (Object.keys(v).length) return focusFirst(v)
     setBusy(true)
     try {
-      const pins = photos.flatMap((p, i) => p.pins.map((k) => ({ photo: i + 1, id: k.id, x: k.x, y: k.y, text: k.text })))
-      const list = await Promise.all(photos.map((p, i) => (wants
-        ? bakePhoto(p.url, pins.flatMap((k, n) => (k.photo === i + 1 ? [{ x: k.x, y: k.y, n: n + 1 }] : [])), req.colors.filter((c) => p.colors.includes(c)), PHOTO_CHARS + 90_000, photos.length > 1 ? `Poza ${i + 1}` : '')
-        : p.url)))
-      const request = wants ? { description: req.description, weight: req.weight, flavour: req.flavour, text: req.text, colors: req.colors, notes: pins.map((k, n) => ({ photo: k.photo, n: n + 1, text: k.text })) } : undefined
+      // pozele pleacă exact cum se văd pe ecran, nimic nu se desenează pe ele
+      const list = photos.map((p) => p.url)
+      const request = wants ? { description: req.description, weight: req.weight, flavour: req.flavour, text: req.text } : undefined
       const r = await fetch('/api/comanda', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(90_000),
         body: JSON.stringify({ ref: orderRef(), lang, form: f, items, request, photos: list, adresa2: hp }),
@@ -164,10 +163,9 @@ export function Checkout() {
     } catch (x) {
       const n = (x as Error).name
       setFail(
-        x instanceof PhotoError ? t(x.message)
-          : n === 'TimeoutError' || n === 'AbortError' ? t('Trimiterea durează prea mult. Încearcă încă o dată sau sună la {tel}.', { tel: site.phone })
-            : x instanceof TypeError ? t('Conexiunea s-a întrerupt. Verifică internetul și încearcă încă o dată sau sună la {tel}.', { tel: site.phone })
-              : (x as Error).message,
+        n === 'TimeoutError' || n === 'AbortError' ? t('Trimiterea durează prea mult. Încearcă încă o dată sau sună la {tel}.', { tel: site.phone })
+          : x instanceof TypeError ? t('Conexiunea s-a întrerupt. Verifică internetul și încearcă încă o dată sau sună la {tel}.', { tel: site.phone })
+            : (x as Error).message,
       )
       if (!reduced()) gsap.fromTo('[data-submit]', { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1.4,.25)' })
     } finally {
@@ -186,7 +184,8 @@ export function Checkout() {
     const k = order.find((x) => x in v) ?? Object.keys(v)[0]
     requestAnimationFrame(() => {
       const el = root.current?.querySelector<HTMLElement>(`[data-f="${k}"]`) ?? root.current?.querySelector<HTMLElement>('[data-f="photos"]')
-      reveal(el, k === 'photos' || k === 'description' ? 'start' : 'center')
+      // la poze, mesajul stă chiar pe vizor, lângă buton
+      reveal(k === 'photos' || k === 'description' ? document.getElementById('e-poze') ?? el : el, 'center')
       el?.querySelector<HTMLElement>('[data-first],input:not([type=file]),textarea,button[tabindex="0"],button:not([disabled])')?.focus({ preventScroll: true })
     })
   }
@@ -240,7 +239,7 @@ export function Checkout() {
             <section aria-labelledby="c2" inert={busy}>
               <h2 id="c2">{t('Pentru când')}</h2>
               <div className={s.body}>
-                <p className={s.note}>{only ? tn(lead, 'Avem nevoie de o zi ca să vorbim și să-l pregătim.', 'Avem nevoie de {n} zile ca să vorbim și să-l pregătim.') : tn(lead, 'Avem nevoie de o zi pentru ce ai comandat.', 'Avem nevoie de {n} zile pentru ce ai comandat.')} {t('Zilele în care nu lucrăm sunt estompate.')}</p>
+                <p className={s.note}>{only ? tn(lead, 'Avem nevoie de o zi ca să vorbim și să-l pregătim.', 'Avem nevoie de {n} zile ca să vorbim și să-l pregătim.') : tn(lead, 'Avem nevoie de o zi pentru ce ai comandat.', 'Avem nevoie de {n} zile pentru ce ai comandat.')} {hasClosed && t('Zilele în care nu lucrăm sunt estompate.')}</p>
                 <div data-f="date"><Calendar key={lead} value={f.date} lead={lead} onChange={(x) => up({ date: x, slot: slotsFor(x).includes(f.slot) ? f.slot : '' })} invalid={!!err.date} /><Err k="date" err={err} /></div>
                 {f.date && (
                   <div data-f="slot" className={s.slots}>
@@ -295,7 +294,6 @@ export function Checkout() {
                   <div className={s.it}>
                     <strong>{t('Tort după poza ta')}</strong>
                     <span>{[req.weight && kg(Number(req.weight)), t(flavours.find((x) => x.id === req.flavour)?.name ?? '')].filter(Boolean).join(', ') || t('Greutatea și gustul le alegem împreună')}</span>
-                    {photos.some((p) => p.pins.length > 0) && <span>{tn(photos.reduce((n, p) => n + p.pins.length, 0), 'O notă pe poză', '{n} note pe poză')}</span>}
                     {req.text.trim() && <span>„{req.text.trim()}”</span>}
                     {req.description.trim() && <span className={s.clip}>{req.description.trim()}</span>}
                     <b className={s.tbd}>{t('Preț la telefon')}</b>

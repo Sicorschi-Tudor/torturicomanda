@@ -6,7 +6,7 @@ import { SplitTitle } from '@/components/ui/SplitTitle'
 import s from './home.module.css'
 
 const steps = [
-  { t: 'Alegi sau trimiți o poză', d: 'Un tort din vitrină sau poza celui pe care ți-l dorești, cu notele tale.' },
+  { t: 'Alegi sau trimiți o poză', d: 'Un tort din vitrină sau poza celui pe care ți-l dorești.' },
   { t: 'Lași precomanda', d: 'Nume, telefon și ziua în care ai nevoie. Fără cont, fără plată online.' },
   { t: 'Te sunăm', d: 'Confirmăm detaliile, prețul final și ora. Dacă vrei să schimbi ceva, acum e momentul.' },
   { t: 'Primești tortul', d: 'Îl ridici din atelier sau îl aducem la tine, rece, gata de tăiat.' },

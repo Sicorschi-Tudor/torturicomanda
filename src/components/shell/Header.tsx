@@ -5,6 +5,7 @@ import { site } from '@/config/site'
 import { useCart } from '@/store/cart'
 import { gsap, reduced } from '@/lib/gsap'
 import { Liquid } from '@/components/ui/Liquid'
+import { ChatLinks, SocialLinks } from '@/components/ui/Chat'
 import { Logo } from '@/components/ui/Logo'
 import { Bag, Phone } from '@/components/ui/icons'
 import { TLink, useGlaze } from './Glaze'
@@ -101,7 +102,9 @@ export function Header() {
         </nav>
         <div className={s.menuFoot}>
           <a href={`tel:${site.phoneRaw}`}>{site.phone}</a>
-          <span>{t(site.address)}</span>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={site.map} target="_blank" rel="noopener noreferrer">{t(site.address)}</a>
+          <div className={s.menuChat}><ChatLinks iconOnly size={24} /><SocialLinks iconOnly size={24} /></div>
         </div>
       </div>
     </>

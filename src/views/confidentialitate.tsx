@@ -9,7 +9,7 @@ const blocks: [string, string][] = [
   ['Ce date cerem', 'Numele, prenumele, telefonul, ziua și ora dorite, adresa (doar pentru livrare), mențiunile și pozele pe care alegi să le trimiți. La „Sunați-mă” cerem doar numele și telefonul.'],
   ['De ce', 'Ca să te sunăm, să pregătim comanda și să o predăm. Nu le folosim pentru reclame și nu le vindem.'],
   ['Unde ajung', 'Comanda și pozele sunt trimise echipei noastre prin Telegram. Din poze scoatem datele ascunse, cum ar fi locul în care au fost făcute. Site-ul nu păstrează o bază de date cu clienți.'],
-  ['Ce rămâne în browserul tău', 'Coșul, limba aleasă, pozele, notele de pe ele și ce ai completat în formular (până închizi fila) și datele de contact completate ultima dată, ca să nu le scrii din nou. Le poți șterge oricând, golind datele site-ului din browser. Nu folosim cookie-uri de urmărire.'],
+  ['Ce rămâne în browserul tău', 'Coșul, limba aleasă, pozele și ce ai completat în formular (până închizi fila) și datele de contact completate ultima dată, ca să nu le scrii din nou. Le poți șterge oricând, golind datele site-ului din browser. Nu folosim cookie-uri de urmărire.'],
   ['Drepturile tale', 'Poți cere oricând să îți spunem ce date avem, să le corectăm sau să le ștergem. Scrie la {email} sau sună la {tel}.'],
 ]
 export function DateView({ lang }: { lang: Lang }) {

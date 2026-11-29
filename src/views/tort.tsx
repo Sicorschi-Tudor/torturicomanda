@@ -7,6 +7,7 @@ import { own } from '@/lib/own'
 import { catalogFrom, catalogPrice } from '@/lib/price'
 import { Product } from '@/components/shop/Product'
 import { Shelves } from '@/components/shop/Shelves'
+import { BtnLink } from '@/components/ui/Btn'
 import { SplitTitle } from '@/components/ui/SplitTitle'
 import { alternates } from './shell'
 
@@ -43,6 +44,7 @@ export async function TortView({ lang, params }: SlugParams & { lang: Lang }) {
         <div className="wrap">
           <div style={{ marginBottom: 'clamp(30px,4vw,60px)' }}><SplitTitle>{tr(lang, 'Și acestea')}</SplitTitle></div>
           <Shelves cakes={others} cols={4} />
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'clamp(34px,4vw,60px)' }}><BtnLink href="/torturi">{tr(lang, 'Vezi toată vitrina')}</BtnLink></div>
         </div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />

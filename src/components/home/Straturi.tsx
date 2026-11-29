@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { flavours, type Flavour } from '@/data/gusturi'
 import { useLang } from '@/i18n/client'
 import { ScrollTrigger, gsap, reduced, useGSAP } from '@/lib/gsap'
-import { flavourPerKg } from '@/lib/price'
+import { plain } from '@/lib/price'
 import { BtnLink } from '@/components/ui/Btn'
 import { Liquid } from '@/components/ui/Liquid'
 import { Crumbs } from './Crumbs'
@@ -167,7 +167,7 @@ export function Straturi() {
             <h3 data-txt>{t(f.name)}</h3>
             <p data-txt className={s.story}>{t(f.story)}</p>
             <p data-txt className={s.short}>{t(f.short)}</p>
-            <div data-txt className={s.cta}><BtnLink tone="lumina" href={`/torturi?gust=${f.id}`}><b>{t('de la {p}', { p: lei(flavourPerKg(f.id)) })} / {t('kg')}</b><i className={s.sep} />{t('Vezi torturile')}</BtnLink></div>
+            <div data-txt className={s.cta}><BtnLink tone="lumina" href={`/torturi?gust=${f.id}`}><b>{t('de la {p}', { p: lei(plain(f.id, 0.5)) })}</b><i className={s.sep} />{t('Vezi torturile')}</BtnLink></div>
           </div>
         </div>
         <div className={s.dock}>

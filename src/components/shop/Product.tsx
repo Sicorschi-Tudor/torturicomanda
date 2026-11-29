@@ -6,18 +6,20 @@ import { flavourById } from '@/data/gusturi'
 import { portions } from '@/i18n'
 import { useLang } from '@/i18n/client'
 import { minDate } from '@/lib/dates'
-import { catalogPrice } from '@/lib/price'
+import { cakeLead, catalogParts, catalogPrice } from '@/lib/price'
+import { askShelf, shelfHref } from '@/lib/vitrina'
 import { flyToCart } from '@/lib/fly'
 import { gsap, reduced, useGSAP } from '@/lib/gsap'
 import { cuts, roundPoly } from '@/lib/wedge'
 import { useCart } from '@/store/cart'
-import { Liquid } from '@/components/ui/Liquid'
 import { Price } from '@/components/ui/Price'
 import { SplitTitle } from '@/components/ui/SplitTitle'
-import { Bag, Check, Chevron, ChevronL } from '@/components/ui/icons'
+import { ArrowLeft, Bag, Check, Chevron, ChevronL } from '@/components/ui/icons'
 import { TLink, onRevealed } from '@/components/shell/Glaze'
 import s from './product.module.css'
 
+/** câte pe rând, ca rândurile să iasă pline */
+const cols = (n: number) => (n % 5 === 0 ? 5 : n % 4 === 0 ? 4 : 3)
 const order = ['urca', 'coboara', 'felie', 'usa', 'bloc']
 
 export function Product({ slug }: { slug: string }) {
@@ -35,16 +37,30 @@ export function Product({ slug }: { slug: string }) {
   const root = useRef<HTMLDivElement>(null)
   const img = useRef<HTMLImageElement>(null)
   const f = flavourById[fl]
-  const price = catalogPrice(slug, w, fl)
+  const { base, decor, total: price } = catalogParts(slug, w, fl)
+  const [shelf, setShelf] = useState('/torturi')
 
   // vii din lista unui gust: gustul e deja ales
   useEffect(() => {
+    setShelf(shelfHref())
+    // ai schimbat limba: rămâne ce alesesei
+    try {
+      const o = JSON.parse(sessionStorage.getItem('chocotort-tort') ?? 'null')
+      if (sessionStorage.getItem('chocotort-limba') && o?.slug === slug && cakeBySlug[slug].flavours.includes(o.fl) && cakeBySlug[slug].weights.includes(o.w)) {
+        sessionStorage.removeItem('chocotort-limba')
+        setFl(o.fl)
+        setW(o.w)
+        setMsg(String(o.msg ?? '').slice(0, 40))
+        return
+      }
+      sessionStorage.removeItem('chocotort-limba')
+    } catch {}
     const g = new URLSearchParams(location.search).get('gust')
     if (g && cakeBySlug[slug].flavours.includes(g)) setFl(g)
   }, [slug])
   useEffect(() => {
-    setFirst(dayMonth(minDate(c.leadDays)))
-  }, [c.leadDays, dayMonth])
+    setFirst(dayMonth(minDate(cakeLead(slug, w))))
+  }, [slug, w, dayMonth])
 
   useGSAP(() => {
     if (reduced()) return
@@ -86,6 +102,10 @@ export function Product({ slug }: { slug: string }) {
     gsap.fromTo('[data-band]', { x: -18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power3.out' })
   }, { scope: root, dependencies: [fl] })
 
+  useEffect(() => {
+    try { sessionStorage.setItem('chocotort-tort', JSON.stringify({ slug, fl, w, msg })) } catch {}
+  }, [slug, fl, w, msg])
+
   const buy = () => {
     flyToCart(img.current)
     add({ slug, flavour: fl, weight: w, message: msg })
@@ -109,8 +129,11 @@ export function Product({ slug }: { slug: string }) {
               <span aria-hidden="true"><b>{portions(w)}</b><small>{portii(w).replace(/^\d+ (de )?/, '')}</small></span>
             </div>
             <div className={s.nav}>
-              <TLink href={`/torturi/${prev.slug}`} className="rotund" aria-label={t('Tortul anterior: {name}', { name: t(prev.name) })}><ChevronL size={20} /></TLink>
-              <TLink href={`/torturi/${next.slug}`} className="rotund negru" aria-label={t('Tortul următor: {name}', { name: t(next.name) })}><Chevron size={20} /></TLink>
+              <TLink href={shelf} className={`btn lumina mic ${s.back}`} onClick={askShelf}><ArrowLeft size={18} /><span>{t('Înapoi la vitrină')}</span></TLink>
+              <div>
+                <TLink href={`/torturi/${prev.slug}`} className="rotund" aria-label={t('Tortul anterior: {name}', { name: t(prev.name) })}><ChevronL size={20} /></TLink>
+                <TLink href={`/torturi/${next.slug}`} className="rotund negru" aria-label={t('Tortul următor: {name}', { name: t(next.name) })}><Chevron size={20} /></TLink>
+              </div>
             </div>
           </div>
 
@@ -138,14 +161,19 @@ export function Product({ slug }: { slug: string }) {
 
             <fieldset data-row className={s.field}>
               <legend>{t('Greutate')}</legend>
-              <Liquid className={s.wts} dep={w} hover={false}>
+              <div className={s.wts} style={{ '--c': cols(c.weights.length) } as React.CSSProperties}>
                 {c.weights.map((x) => (
-                  <label key={x} data-liq data-active={w === x}>
+                  <label key={x} data-on={w === x}>
                     <input type="radio" name="kg" className="sr" checked={w === x} onChange={() => setW(x)} />
-                    <b>{kg(x)}</b>
+                    <b>{kg(x)}</b><small>{lei(catalogPrice(slug, x, fl)).split(/ (?=\D+$)/).map((z, i) => (i ? <i key={i}> {z}</i> : z))}</small>
                   </label>
                 ))}
-              </Liquid>
+              </div>
+              <p className={s.hint}>
+                {c.twoFrom && <>{t('De la {kg} facem două inimi, nu una.', { kg: kg(c.twoFrom) })} </>}
+                {c.decor && <>{t('Decorul din poză se face pe măsura tortului.')} </>}
+                {t('Ai nevoie de mai mult de {kg}?', { kg: kg(c.weights[c.weights.length - 1]) })} <TLink href="/#contact">{c.maxKg ? t('Scrie-ne, facem două torturi la fel') : t('Scrie-ne, îl facem pe etaje')}</TLink>.
+              </p>
             </fieldset>
 
             {c.canWrite && (
@@ -155,6 +183,11 @@ export function Product({ slug }: { slug: string }) {
                 <small aria-hidden="true">{msg.length}/40</small>
               </div>
             )}
+
+            <dl data-row className={s.calc}>
+              <div><dt>{t('Tort {what}', { what: `${kg(w)}, ${t(f.name)}` })}</dt><dd>{lei(base)}</dd></div>
+              {decor > 0 ? <div><dt>{t('Decor: {d}', { d: t(c.decor ?? '') })}</dt><dd>{lei(decor)}</dd></div> : <div><dt>{t('Textul pe tort')}</dt><dd>{t('inclus')}</dd></div>}
+            </dl>
 
             <div data-row className={s.order}>
               <button className={`btn ${s.pay}`} onClick={buy}><span className={s.payIn}><Price value={price} className={s.payPrice} /><i /><b>{ok ? t('E în coș') : t('Adaugă în coș')}</b></span><span className="ic" aria-hidden="true">{ok ? <Check size={20} /> : <Chevron size={20} />}</span></button>
@@ -183,7 +216,7 @@ export function Product({ slug }: { slug: string }) {
         <div data-fact><dt>{t('Decor')}</dt><dd>{c.look.map((x) => t(x)).join(', ')}</dd></div>
         <div data-fact><dt>{t('Alergeni')}</dt><dd>{[...new Set([...f.allergens, ...(c.allergens ?? [])])].map((x) => t(x)).join(', ')}. {t('Lucrăm în același spațiu cu migdale, nuci, arahide, soia și gluten.')}</dd></div>
         <div data-fact><dt>{t('Păstrare')}</dt><dd>{t('La frigider, 72 de ore. Scoate-l cu 30 de minute înainte de tăiere.')}</dd></div>
-        <div data-fact><dt>{t('Preț')}</dt><dd>{t('{p} pe kilogram la {kg}, cu decorul inclus.', { p: lei(Math.round(price / w)), kg: kg(w) })}</dd></div>
+        <div data-fact><dt>{t('Preț')}</dt><dd>{t('{p} pe kilogram la {kg}, fără decor.', { p: lei(Math.round(base / w)), kg: kg(w) })} {t('Cu cât tortul e mai mare, cu atât kilogramul e mai ieftin.')}</dd></div>
       </dl>
 
       {/* pe telefon, prețul și butonul rămân la îndemână */}

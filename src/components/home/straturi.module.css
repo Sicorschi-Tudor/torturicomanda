@@ -31,7 +31,7 @@
 .chipPic { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, 0.94); display: grid; place-items: center; overflow: hidden; flex: none; }
 .chipPic img { width: 84%; height: 84%; object-fit: contain; }
 @media (max-width: 1240px) { .chips span { display: none; } .chips button { padding: 0 6px; } .chips button[data-active='true'] span { display: inline; padding-right: 12px; } }
-@media (min-width: 901px) and (max-width: 1240px) { .text { width: max(27vw, 312px); } .text, .panel { grid-template-columns: minmax(0, 1fr); } .cta :global(.btn) { padding: 0 18px; font-size: 0.92rem; } .sep { margin: 0 9px; } .labels i { width: 18px; } .labels span { padding-left: 8px; font-size: 0.8rem; } }
+@media (min-width: 901px) and (max-width: 1240px), (max-width: 900px) and (orientation: landscape) and (min-height: 561px) { .text { width: max(27vw, 312px); } .text, .panel { grid-template-columns: minmax(0, 1fr); } .cta :global(.btn) { padding: 0 18px; font-size: 0.92rem; } .sep { margin: 0 9px; } .labels i { width: 18px; } .labels span { padding-left: 8px; font-size: 0.8rem; } }
 @media (max-width: 900px) and (orientation: portrait) {
   .root { height: 250vh; }
   .pin { --sus: max(0px, 600px - 100svh); min-height: 600px; top: min(0px, calc(100svh - 600px)); }

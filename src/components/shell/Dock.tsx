@@ -6,6 +6,7 @@ import { useBarePath, useLang } from '@/i18n/client'
 import { gsap, reduced } from '@/lib/gsap'
 import { useCart } from '@/store/cart'
 import { Bag, Camera, Grid, Home, Phone } from '@/components/ui/icons'
+import { askShelf, shelfHref } from '@/lib/vitrina'
 import { TLink } from './Glaze'
 import s from './dock.module.css'
 
@@ -54,6 +55,10 @@ export function Dock() {
 
   const page = pathname === '/' ? 'acasa' : pathname.startsWith('/torturi') ? 'vitrina' : pathname.startsWith('/comanda') ? (mod === 'poza' ? 'poza' : 'cos') : ''
   const id = tap ?? (open ? 'cos' : page)
+  // pe pagina unui tort, „Vitrina” întoarce exact de unde ai plecat
+  const onCake = pathname.startsWith('/torturi/')
+  const [shelf, setShelf] = useState('/torturi')
+  useEffect(() => { setShelf(onCake ? shelfHref() : '/torturi') }, [onCake, pathname])
   useEffect(() => { setTap(null) }, [pathname, mod, open])
   useEffect(() => {
     if (!tap) return
@@ -103,7 +108,7 @@ export function Dock() {
 
   const links = [
     { id: 'acasa', href: '/', label: t('Acasă'), icon: <Home size={24} /> },
-    { id: 'vitrina', href: '/torturi', label: t('Vitrina'), icon: <Grid size={23} /> },
+    { id: 'vitrina', href: shelf, label: t('Vitrina'), icon: <Grid size={23} /> },
     { id: 'poza', href: '/comanda?mod=poza', label: t('Poza ta'), icon: <Camera size={24} /> },
   ]
   const face = (x: { id: string; label: string; icon: React.ReactNode }) => (<><i className={s.ic}>{x.icon}</i><span className={s.nume}>{x.label}</span></>)
@@ -113,7 +118,7 @@ export function Dock() {
       <svg className={s.forma} aria-hidden="true"><path className={s.plin} /><path className={s.muchie} /></svg>
       <span className={s.bula} aria-hidden="true" />
       {links.map((x) => (
-        <TLink key={x.id} href={x.href} data-id={x.id} data-on={id === x.id} aria-label={x.label} aria-current={page === x.id ? 'page' : undefined} onClick={() => { setOpen(false); if (x.id !== page || open) setTap(x.id) }}>{face(x)}</TLink>
+        <TLink key={x.id} href={x.href} data-id={x.id} data-on={id === x.id} aria-label={x.label} aria-current={page === x.id ? 'page' : undefined} onClick={(e) => { setOpen(false); if (x.id === 'vitrina' && onCake) askShelf(e); if (x.id !== page || open) setTap(x.id) }}>{face(x)}</TLink>
       ))}
       <button type="button" data-id="cos" data-cart-button data-on={id === 'cos'} onClick={() => { setTap(null); setOpen(!open) }} aria-expanded={open} aria-label={count ? tn(count, 'Coș, un tort', 'Coș, {n} torturi') : t('Coș')}>
         {face({ id: 'cos', label: t('Coș'), icon: <><Bag size={24} />{count > 0 && <b>{count}</b>}</> })}

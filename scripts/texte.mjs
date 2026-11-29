@@ -24,12 +24,12 @@ const field = (f, names) => {
     for (const m of src.matchAll(new RegExp(`\\b${n}:\\s*\\[([^\\]]+)\\]`, 'g'))) for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)) add(un(q[1]), f)
   }
 }
-field('src/data/torturi.ts', ['name', 'line', 'alt', 'story', 'look', 'allergens'])
+field('src/data/torturi.ts', ['name', 'line', 'alt', 'story', 'look', 'allergens', 'decor'])
 field('src/data/gusturi.ts', ['name', 'short', 'story', 'ingredients', 'allergens', 'layers', 'list'])
 field('src/components/shell/nav.ts', ['label'])
 field('src/components/home/Cum.tsx', ['t', 'd'])
-field('src/components/poza/Composer.tsx', ['t'])
-field('src/components/shop/Catalog.tsx', ['line'])
+field('src/components/shop/Catalog.tsx', ['line', 'label'])
+for (const m of readFileSync('src/components/shop/Catalog.tsx', 'utf8').matchAll(/id: '(?:des)?crescator', name: '([^']+)'/g)) add(m[1], 'src/components/shop/Catalog.tsx')
 for (const m of readFileSync('src/views/confidentialitate.tsx', 'utf8').matchAll(/^\s+\['((?:[^'\\]|\\.)+)', '((?:[^'\\]|\\.)+)'\]/gm)) { add(un(m[1]), 'date'); add(un(m[2]), 'date') }
 for (const m of readFileSync('src/lib/validate.ts', 'utf8').matchAll(/e\.\w+ = '([^']+)'|description: '([^']+)'/g)) add(m[1] ?? m[2], 'validate')
 const site = readFileSync('src/config/site.ts', 'utf8')

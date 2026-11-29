@@ -11,12 +11,8 @@ export type CatalogItem = {
 
 export type CartItem = CatalogItem
 
-/** „Tort după poza ta”: fără model din vitrină, cu descriere și poze */
+/** „Tort după poza ta”: poza clientului și ce alege el pentru tort */
 export type CakeRequest = { description: string; weight: string; flavour: string; text: string }
-/** Un punct pus de client pe poză: ce vrea schimbat acolo */
-export type PhotoNote = { photo: number; n: number; text: string }
-/** Cererea, așa cum ajunge la server */
-export type SentRequest = CakeRequest & { notes: PhotoNote[]; colors: string[] }
 
 export type OrderForm = {
   firstName: string

@@ -7,6 +7,7 @@ import { site } from '@/config/site'
 import { localPath } from '@/i18n'
 import { useLang } from '@/i18n/client'
 import { ScrollTrigger, gsap, reduced } from '@/lib/gsap'
+import { dropShelf, isShelf, rememberShelf, shelfScroll } from '@/lib/vitrina'
 import s from './glaze.module.css'
 
 /**
@@ -49,6 +50,8 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
   const goRef = useRef<(href: string) => void>(() => {})
   const lenis = useRef<Lenis | null>(null)
   const first = useRef(true)
+  const popped = useRef(false)
+  const going = useRef('')
 
   const run = useCallback((mode: 'cover' | 'reveal', done?: () => void) => {
     const layers = mode === 'cover' ? [a.current!, b.current!] : [b.current!, a.current!]
@@ -75,6 +78,7 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
     run('reveal', () => {
       root.current!.style.visibility = 'hidden'
       busy.current = false
+      going.current = ''
       const q = queued.current
       queued.current = null
       if (q) goRef.current(q)
@@ -84,6 +88,10 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
   const go = useCallback((to: string) => {
     const href = localPath(lang, to)
     const url = new URL(href, location.href)
+    rememberShelf()
+    // apăsat, deci nu e „înapoi” din browser
+    popped.current = false
+    if (!isShelf(url.pathname)) dropShelf()
     if (url.pathname === location.pathname) {
       // meniul deschis oprește derularea; o pornim înainte de a pleca spre secțiune
       lenis.current?.start()
@@ -102,12 +110,14 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
       return
     }
     // apăsat în timpul unei tranziții: pleacă imediat ce se termină
-    if (busy.current) { queued.current = href; return }
+    // (a doua atingere pe același buton nu mai pornește nimic)
+    if (busy.current) { queued.current = href === going.current ? null : href; return }
     if (reduced()) {
       router.push(href)
       return
     }
     busy.current = true
+    going.current = href
     pending.current = url.pathname
     setOpen(false)
     root.current!.style.visibility = 'visible'
@@ -118,6 +128,13 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
     })
   }, [lang, reveal, router, run])
   goRef.current = go
+
+  // înapoi din browser
+  useEffect(() => {
+    const on = () => { popped.current = true }
+    addEventListener('popstate', on)
+    return () => removeEventListener('popstate', on)
+  }, [])
 
   useEffect(() => {
     if (reduced()) {
@@ -161,8 +178,13 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
     }
     lenis.current?.resize()
     const hash = location.hash
+    // înapoi în vitrină: exact unde era
+    const y = isShelf(pathname) ? shelfScroll(popped.current) : 0
+    popped.current = false
+    const top = () => { lenis.current?.resize(); lenis.current ? lenis.current.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y) }
     if (!hash) {
-      lenis.current ? lenis.current.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0)
+      top()
+      if (y) [60, 320].forEach((d) => setTimeout(() => { if (Math.abs(scrollY - y) > 4 && isShelf(location.pathname)) top() }, d))
     }
     requestAnimationFrame(() => {
       ScrollTrigger.refresh()

@@ -1,8 +1,9 @@
 import { flavourById } from '@/data/gusturi'
 import { cakeBySlug } from '@/data/torturi'
-import { MAX_CAKE_TEXT, MAX_COLORS, MAX_NOTE, MAX_PHOTOS, MAX_PHOTO_CHARS, MAX_PINS, requestWeights } from '@/data/cerere'
+import { MAX_CAKE_TEXT, MAX_PHOTOS, MAX_PHOTO_CHARS, requestWeights } from '@/data/cerere'
 import { own } from './own'
-import type { CartItem, PhotoNote, SentRequest } from './types'
+import { catalogPrice } from './price'
+import type { CakeRequest, CartItem } from './types'
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
 
@@ -16,28 +17,24 @@ export function cleanItems(raw: unknown): CartItem[] | null {
     if (!Number.isInteger(qty) || qty < 1 || qty > 20 || i.type !== 'catalog') return null
     const cake = own(cakeBySlug, i.slug)
     if (!cake || !cake.flavours.includes(i.flavour as string) || !cake.weights.includes(i.weight as number)) return null
+    // un preț lipsă din tabel nu trebuie să devină un tort de 0 lei
+    if (!catalogPrice(cake.slug, i.weight as number, i.flavour as string)) return null
     out.push({ key: '', type: 'catalog', slug: cake.slug, flavour: i.flavour as string, weight: i.weight as number, message: cake.canWrite ? text(i.message, MAX_CAKE_TEXT) : '', qty })
   }
   return out
 }
 
-export function cleanRequest(raw: unknown): SentRequest | null {
+export function cleanRequest(raw: unknown): CakeRequest | null {
   if (!raw || typeof raw !== 'object') return null
   const r = raw as Record<string, unknown>
-  const notes = Array.isArray(r.notes) ? r.notes.slice(0, MAX_PHOTOS * MAX_PINS) : []
-  const colors = Array.isArray(r.colors) ? r.colors.slice(0, MAX_COLORS) : []
+  // o pagină deschisă dinainte mai poate trimite note puse pe poză: nu se pierd
+  const notes = (Array.isArray(r.notes) ? r.notes.slice(0, 24) : []).map((x) => text((x as { text?: unknown } | null)?.text, 120)).filter(Boolean)
+  const said = typeof r.description === 'string' ? r.description.replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 900) : ''
   return {
-    description: typeof r.description === 'string' ? r.description.replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 900) : '',
+    description: [said, ...notes].filter(Boolean).join('\n'),
     weight: typeof r.weight === 'string' && requestWeights.includes(r.weight) ? r.weight : '',
     flavour: own(flavourById, r.flavour)?.id ?? '',
     text: text(r.text, MAX_CAKE_TEXT),
-    notes: notes.flatMap((x): PhotoNote[] => {
-      const o = (x ?? {}) as Record<string, unknown>
-      const photo = Number(o.photo), n = Number(o.n)
-      if (!Number.isInteger(photo) || photo < 1 || photo > MAX_PHOTOS || !Number.isInteger(n) || n < 1 || n > MAX_PHOTOS * MAX_PINS) return []
-      return [{ photo, n, text: text(o.text, MAX_NOTE) }]
-    }),
-    colors: colors.filter((c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)),
   }
 }
 

@@ -1,44 +1,60 @@
+/** adresa publică; se schimbă aici când apare un domeniu propriu */
+const LIVE = 'https://torturicomanda.netlify.app'
+const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '')
+// un „localhost” rămas în variabile nu are voie să ajungă pe site-ul public
+const url = process.env.NODE_ENV === 'production' && (!envUrl || /\/\/(localhost|127\.)/.test(envUrl)) ? LIVE : envUrl || 'http://localhost:3100'
+
 /**
  * Datele afacerii. Totul de aici apare pe site — schimbă-le o singură dată.
- * ATENȚIE: numele, telefonul, adresa și rețelele sunt provizorii.
+ * O rețea apare pe site abia când linkul duce la pagina ta, nu la prima pagină a rețelei.
  */
 export const site = {
   name: 'ChocoTort',
   tagline: 'Torturi la comandă în Chișinău',
   description:
     'Torturi la comandă în Chișinău: alegi gustul, greutatea și decorul, vezi prețul pe loc și lași precomanda în două minute.',
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3100',
+  url,
   city: 'Chișinău',
 
-  phone: '+373 60 000 000',
-  phoneRaw: '+37360000000',
-  email: 'comenzi@chocotort.md',
-  address: 'str. București 00, Chișinău',
+  phone: '+373 67 117 948',
+  phoneRaw: '+37367117948',
+  email: 'chocotort.md@gmail.com',
+  address: 'bd. Dacia 60/12, Chișinău',
+
+  /** unde duce apăsarea pe adresă: punctul blocului. Căutarea după nume nimerește la 150 m. */
+  map: 'https://www.google.com/maps/search/?api=1&query=46.94232%2C28.92246',
+
+  /** același număr pe toate trei */
+  chat: [
+    { id: 'viber', label: 'Viber', href: 'viber://chat?number=%2B37367117948' },
+    { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/37367117948' },
+    { id: 'telegram', label: 'Telegram', href: 'https://t.me/+37367117948' },
+  ],
 
   social: [
-    { label: 'Instagram', href: 'https://instagram.com/' },
-    { label: 'Facebook', href: 'https://facebook.com/' },
-    { label: 'TikTok', href: 'https://tiktok.com/' },
+    { label: 'Instagram', href: 'https://www.instagram.com/chocotort.md/' },
+    { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596677717837' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@chocotort.md' },
   ],
 
   /** 0 = duminică … 6 = sâmbătă. `null` = închis (ziua nu poate fi aleasă în calendar). */
   hours: {
-    1: ['09:00', '19:00'],
-    2: ['09:00', '19:00'],
-    3: ['09:00', '19:00'],
-    4: ['09:00', '19:00'],
-    5: ['09:00', '19:00'],
-    6: ['10:00', '17:00'],
-    0: null,
+    1: ['09:00', '21:00'],
+    2: ['09:00', '21:00'],
+    3: ['09:00', '21:00'],
+    4: ['09:00', '21:00'],
+    5: ['09:00', '21:00'],
+    6: ['09:00', '21:00'],
+    0: ['09:00', '21:00'],
   } as Record<number, [string, string] | null>,
 
   /** Zile întregi când nu se primesc comenzi, format AAAA-LL-ZZ. */
-  closedDates: ['2026-12-25', '2027-01-01', '2027-01-07'] as string[],
+  closedDates: [] as string[],
 
   /** Cât de departe în viitor se poate comanda. */
   maxDaysAhead: 90,
 
-  timeSlots: ['09:00–12:00', '12:00–15:00', '15:00–17:00', '17:00–19:00'],
+  timeSlots: ['09:00–12:00', '12:00–15:00', '15:00–18:00', '18:00–21:00'],
 
   delivery: {
     /** Costul se comunică la confirmare, în funcție de adresă. */
@@ -47,3 +63,6 @@ export const site = {
 
   currency: 'lei',
 } as const
+
+/** o rețea fără pagină proprie (doar instagram.com) nu se arată */
+export const realSocial = () => site.social.filter((x) => new URL(x.href).pathname.length > 1)

@@ -11,7 +11,7 @@ export function Poza({ id = 'poza' }: { id?: string }) {
       <div className="wrap">
         <div className={s.head}>
           <SplitTitle id={`${id}-t`}>{t('Vrei un tort ca în poză?')}</SplitTitle>
-          <p>{t('Încarcă poza, atinge locurile pe care le vrei altfel și scrie cum. Cofetarul primește poza cu notele tale pe ea, apoi te sunăm cu prețul.')}</p>
+          <p>{t('Încarcă poza, alege greutatea și gustul și scrie ce text vrei pe tort. Te sunăm cu prețul, apoi decizi.')}</p>
         </div>
         <Composer id={id} cta paste />
       </div>

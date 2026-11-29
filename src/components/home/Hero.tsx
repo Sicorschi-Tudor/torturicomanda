@@ -3,11 +3,11 @@ import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cakeBySlug, heroSlugs } from '@/data/torturi'
 import { gsap, reduced, useGSAP } from '@/lib/gsap'
-import { site } from '@/config/site'
 import { useLang } from '@/i18n/client'
 import { catalogFrom } from '@/lib/price'
 import { BtnLink } from '@/components/ui/Btn'
-import { Chevron, Facebook, Instagram, TikTok } from '@/components/ui/icons'
+import { ChatLinks, SocialLinks } from '@/components/ui/Chat'
+import { Chevron } from '@/components/ui/icons'
 import { TLink, onRevealed, useGlaze } from '@/components/shell/Glaze'
 import s from './hero.module.css'
 
@@ -42,7 +42,6 @@ const fallen = [
   { src: 'petala-6', x: 74, y: 87.5, size: 3.4, r: -6 }, { src: 'petala-5', x: 15, y: 93.5, size: 3.2, r: 14 }, { src: 'petala-6', x: 89, y: 93, size: 4, r: 8 },
 ]
 
-const social: Record<string, typeof Facebook> = { Facebook, Instagram, TikTok }
 const AUTO = 5.2
 const lerp = gsap.utils.interpolate as (a: number, b: number, t: number) => number
 const clamp01 = gsap.utils.clamp(0, 1)
@@ -325,10 +324,8 @@ export function Hero() {
 
         <div className={s.rail}>
           <i data-rail />
-          {site.social.map((x) => {
-            const Ic = social[x.label]
-            return Ic ? <a key={x.label} data-ui href={x.href} target="_blank" rel="noopener noreferrer" aria-label={x.label}><Ic size={21} /></a> : null
-          })}
+          <ChatLinks iconOnly size={21} />
+          <SocialLinks iconOnly size={21} />
           <i data-rail />
         </div>
 

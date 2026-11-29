@@ -5,7 +5,8 @@ import { useLang } from '@/i18n/client'
 import { normalizePhone } from '@/lib/validate'
 import { SplitTitle } from '@/components/ui/SplitTitle'
 import { Btn } from '@/components/ui/Btn'
-import { Check } from '@/components/ui/icons'
+import { ChatLinks, SocialLinks } from '@/components/ui/Chat'
+import { Check, Mail, Phone, Pin } from '@/components/ui/icons'
 import s from './home.module.css'
 
 /** „Te sunăm noi”: telefonul ajunge tot în Telegram. */
@@ -53,6 +54,12 @@ export function Contact() {
             </form>
           )}
           {err && <p className={s.errMsg} role="alert">{t(err)}</p>}
+          <div className={s.direct}>
+            <a className={`btn ${s.tel}`} href={`tel:${site.phoneRaw}`}><Phone size={20} /><span>{site.phone}</span></a>
+            <ChatLinks className="btn lumina" size={21} />
+          </div>
+          <p className={s.where}><a href={site.map} target="_blank" rel="noopener noreferrer"><Pin size={19} />{t(site.address)}</a><span>{t('În fiecare zi')}, {site.hours[1]!.join('–')}</span><a href={`mailto:${site.email}`}><Mail size={19} />{site.email}</a></p>
+          <p className={s.where}><SocialLinks size={19} /></p>
         </div>
       </div>
     </section>

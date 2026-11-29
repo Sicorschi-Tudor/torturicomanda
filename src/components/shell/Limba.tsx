@@ -20,6 +20,7 @@ export function Limba({ className }: { className?: string }) {
     try {
       localStorage.setItem('chocotort-lang', id)
       sessionStorage.setItem('chocotort-y', String(Math.round(scrollY)))
+      sessionStorage.setItem('chocotort-limba', '1')
     } catch {}
     location.assign(localPath(id, path) + location.search + location.hash)
   }

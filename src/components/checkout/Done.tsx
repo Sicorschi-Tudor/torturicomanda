@@ -5,6 +5,7 @@ import { useLang } from '@/i18n/client'
 import { gsap, reduced } from '@/lib/gsap'
 import type { OrderForm } from '@/lib/types'
 import { BtnLink } from '@/components/ui/Btn'
+import { ChatLinks } from '@/components/ui/Chat'
 import { Phone } from '@/components/ui/icons'
 import s from './done.module.css'
 
@@ -38,7 +39,7 @@ export function Done({ id, total, form, request, photos }: DoneProps) {
       {photos.length > 0 && (
         <ul className={s.photos} aria-label={t('Pozele atașate')}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {photos.map((p, i) => <li key={i} data-ph><img src={p} alt={t('Poza {n}, cum ajunge la cofetar', { n: i + 1 })} /></li>)}
+          {photos.map((p, i) => <li key={i} data-ph><img src={p} alt={t('Poza ta {n}', { n: i + 1 })} /></li>)}
         </ul>
       )}
       <dl data-l>
@@ -48,7 +49,7 @@ export function Done({ id, total, form, request, photos }: DoneProps) {
         {total > 0 && <div><dt>{request ? t('Din vitrină') : t('Total estimativ')}</dt><dd>{lei(total)}</dd></div>}
         {request && <div><dt>{t('Tort după poză')}</dt><dd>{t('Prețul ți-l spunem la telefon')}</dd></div>}
       </dl>
-      <div data-l className={s.cta}><BtnLink href="/">{t('Înapoi la început')}</BtnLink><a className="btn lumina" href={`tel:${site.phoneRaw}`}><Phone size={19} /><span>{t('Sună-ne')}</span></a></div>
+      <div data-l className={s.cta}><BtnLink href="/">{t('Înapoi la început')}</BtnLink><a className="btn lumina" href={`tel:${site.phoneRaw}`}><Phone size={19} /><span>{t('Sună-ne')}</span></a><ChatLinks className="btn lumina" size={20} /></div>
     </div>
   )
 }

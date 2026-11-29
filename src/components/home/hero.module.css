@@ -29,8 +29,9 @@
 .rail svg { filter: drop-shadow(0 1px 6px rgba(96, 28, 52, 0.6)); }
 .rail i { flex: 1; width: 1px; background: rgba(255, 255, 255, 0.55); transform-origin: 50% 100%; }
 .rail i:last-child { transform-origin: 50% 0; }
-.rail a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; transition: transform 0.45s var(--spring), background 0.3s; }
-@media (hover: hover) { .rail a:hover { transform: scale(1.12); background: rgba(255, 255, 255, 0.16); } }
+/* cercul discret din spate ține semnele lizibile și pe roz deschis */
+.rail a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(96, 28, 52, 0.3); transition: transform 0.45s var(--spring), background 0.3s; }
+@media (hover: hover) { .rail a:hover { transform: scale(1.12); background: rgba(96, 28, 52, 0.5); } }
 /* cercul */
 .orbit { position: absolute; left: 45%; right: 2.5%; top: 13.5%; bottom: 13%; }
 /* peste petale, ca tortul ales și cele mici să rămână libere */
@@ -82,7 +83,7 @@
   .pillPos { position: static; translate: none; align-self: center; margin-bottom: 12px; }
   .pill { min-height: 46px; padding: 0 14px 0 20px; font-size: 0.95rem; }
 }
-@media (max-width: 350px) { .cta :global(.btn) { font-size: 0.88rem; } .pill { font-size: 0.86rem; gap: 9px; padding: 0 10px 0 16px; } .pill em { padding-left: 9px; } }
+@media (max-width: 350px) { .cta :global(.btn) { font-size: 0.86rem; padding: 0 4px; } .pill { font-size: 0.86rem; gap: 9px; padding: 0 10px 0 16px; } .pill em { padding-left: 9px; } }
 /* telefon întors pe lat */
 @media (max-height: 560px) and (orientation: landscape) and (min-width: 621px) {
   .frame { min-height: 340px; }

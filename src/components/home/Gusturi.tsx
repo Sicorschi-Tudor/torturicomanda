@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { flavours } from '@/data/gusturi'
 import { useLang } from '@/i18n/client'
 import { gsap, reduced, useGSAP } from '@/lib/gsap'
-import { flavourPerKg } from '@/lib/price'
+import { plain } from '@/lib/price'
 import { BtnLink } from '@/components/ui/Btn'
 import { SplitTitle } from '@/components/ui/SplitTitle'
 import { useGlaze } from '@/components/shell/Glaze'
@@ -77,7 +77,7 @@ export function Gusturi() {
                 <dl data-t>
                   <div><dt>{t('Compoziție')}</dt><dd>{f.ingredients.map((x) => t(x)).join(', ')}</dd></div>
                   <div><dt>{t('Alergeni')}</dt><dd>{f.allergens.map((x) => t(x)).join(', ')}</dd></div>
-                  <div><dt>{t('Preț')}</dt><dd>{t('de la {p}', { p: lei(flavourPerKg(f.id)) })} / {t('kg')}</dd></div>
+                  <div><dt>{t('Preț')}</dt><dd>{t('{a} la 500 g, {b} la 1 kg, fără decor', { a: lei(plain(f.id, 0.5)), b: lei(plain(f.id, 1)) })}</dd></div>
                 </dl>
                 <div data-t><BtnLink href={`/torturi?gust=${f.id}`}>{t('Torturi cu acest gust')}</BtnLink></div>
               </div>

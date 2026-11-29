@@ -1,95 +1,37 @@
 // Scris de `npm run preturi` (modelul de cost stă în folderul costuri/, care nu se publică).
-// Lei, pe tort -> greutate (kg) -> gust. Un preț se poate schimba și direct aici, până la următoarea rulare.
-export const prices: Record<string, Record<string, Record<string, number>>> = {
- 'funda-roz': {
-  2: { 'vanilie-capsuni': 830, 'red-velvet': 820, raffaello: 1025 },
-  '1.5': { 'vanilie-capsuni': 715, 'red-velvet': 705, raffaello: 855 },
-  '2.5': { 'vanilie-capsuni': 955, 'red-velvet': 945, raffaello: 1205 }
- },
- 'negru-auriu': {
-  2: { snickers: 970, oreo: 990, 'red-velvet': 950 },
-  '1.5': { snickers: 825, oreo: 840, 'red-velvet': 810 },
-  '2.5': { snickers: 1120, oreo: 1145, 'red-velvet': 1095 }
- },
- 'buchet-mama': {
-  2: { 'vanilie-capsuni': 805, medovik: 815, raffaello: 1035 },
-  '1.5': { 'vanilie-capsuni': 690, medovik: 695, raffaello: 860 },
-  '2.5': { 'vanilie-capsuni': 925, medovik: 935, raffaello: 1215 }
- },
- 'inima-rubin': {
-  1: { 'red-velvet': 705, 'mango-maracuja': 730, raffaello: 785 },
-  '1.5': { 'red-velvet': 885, 'mango-maracuja': 920, raffaello: 1000 }
- },
- 'ursulet-baloane': {
-  2: { oreo: 835, 'vanilie-capsuni': 805, snickers: 815 },
-  '1.5': { oreo: 715, 'vanilie-capsuni': 695, snickers: 700 },
-  '2.5': { oreo: 965, 'vanilie-capsuni': 930, snickers: 940 }
- },
- lalele: {
-  2: { 'vanilie-capsuni': 785, 'mango-maracuja': 850, medovik: 790 },
-  '1.5': { 'vanilie-capsuni': 665, 'mango-maracuja': 715, medovik: 670 },
-  '2.5': { 'vanilie-capsuni': 905, 'mango-maracuja': 995, medovik: 915 }
- },
- 'macarons-flori': {
-  2: { raffaello: 995, 'vanilie-capsuni': 765, 'mango-maracuja': 835 },
-  '1.5': { raffaello: 815, 'vanilie-capsuni': 645, 'mango-maracuja': 695 },
-  '2.5': { raffaello: 1180, 'vanilie-capsuni': 890, 'mango-maracuja': 980 }
- },
- 'doi-ursuleti': {
-  1: { 'red-velvet': 595, snickers: 605, 'vanilie-capsuni': 600 },
-  2: { 'red-velvet': 815, snickers: 835, 'vanilie-capsuni': 825 },
-  '1.5': { 'red-velvet': 710, snickers: 725, 'vanilie-capsuni': 715 }
- },
- 'fluturi-albi': {
-  2: { raffaello: 940, 'vanilie-capsuni': 710, 'red-velvet': 700 },
-  '1.5': { raffaello: 755, 'vanilie-capsuni': 585, 'red-velvet': 580 },
-  '2.5': { raffaello: 1125, 'vanilie-capsuni': 835, 'red-velvet': 820 }
- },
- 'inimi-rosii': {
-  1: { 'red-velvet': 620, 'mango-maracuja': 655, oreo: 640 },
-  2: { 'red-velvet': 910, 'mango-maracuja': 990, oreo: 950 },
-  '1.5': { 'red-velvet': 765, 'mango-maracuja': 825, oreo: 795 }
- },
- 'bento-mesaj': {
-  1: { 'vanilie-capsuni': 380, 'red-velvet': 375, oreo: 395 },
-  '0.5': { 'vanilie-capsuni': 230, 'red-velvet': 230, oreo: 240 }
- },
- 'doar-tu': {
-  1: { 'red-velvet': 445, 'vanilie-capsuni': 445, oreo: 460 },
-  '0.5': { 'red-velvet': 300, 'vanilie-capsuni': 305, oreo: 310 },
-  '1.5': { 'red-velvet': 560, 'vanilie-capsuni': 570, oreo: 590 }
- },
- 'pisica-somnoroasa': {
-  1: { 'vanilie-capsuni': 445, oreo: 460, medovik: 450 },
-  '0.5': { 'vanilie-capsuni': 310, oreo: 320, medovik: 315 }
- },
- 'ursulet-inima': {
-  1: { 'vanilie-capsuni': 485, snickers: 490, 'red-velvet': 480 },
-  '0.5': { 'vanilie-capsuni': 345, snickers: 345, 'red-velvet': 340 },
-  '1.5': { 'vanilie-capsuni': 600, snickers: 610, 'red-velvet': 595 }
- },
- 'ursulet-nor': {
-  2: { 'vanilie-capsuni': 855, medovik: 865, raffaello: 1085 },
-  '1.5': { 'vanilie-capsuni': 740, medovik: 745, raffaello: 910 },
-  '2.5': { 'vanilie-capsuni': 980, medovik: 990, raffaello: 1270 }
- },
- 'iepuras-nor': {
-  2: { 'vanilie-capsuni': 860, raffaello: 1090, 'mango-maracuja': 930 },
-  '1.5': { 'vanilie-capsuni': 745, raffaello: 915, 'mango-maracuja': 795 },
-  '2.5': { 'vanilie-capsuni': 980, raffaello: 1275, 'mango-maracuja': 1070 }
- },
- 'sfantul-botez': {
-  2: { medovik: 1020, 'vanilie-capsuni': 1010, raffaello: 1240 },
-  3: { medovik: 1265, 'vanilie-capsuni': 1255, raffaello: 1605 },
-  '2.5': { medovik: 1145, 'vanilie-capsuni': 1135, raffaello: 1425 }
- },
- 'inima-catifea': {
-  1: { 'mango-maracuja': 760, 'red-velvet': 735, 'vanilie-capsuni': 740 },
-  '1.5': { 'mango-maracuja': 955, 'red-velvet': 915, 'vanilie-capsuni': 920 }
- },
- 'fluturi-perle': {
-  2: { 'vanilie-capsuni': 725, raffaello: 955, 'mango-maracuja': 795 },
-  '1.5': { 'vanilie-capsuni': 600, raffaello: 770, 'mango-maracuja': 655 },
-  '2.5': { 'vanilie-capsuni': 850, raffaello: 1140, 'mango-maracuja': 940 }
- }
+// Prețul unui tort = base (gust, greutate) + decor (tort, greutate), în lei. Se poate schimba și direct aici, până la următoarea rulare.
+type Table = Record<string, Record<number, number>>
+
+/** tort simplu, cu text: gust -> kg -> lei */
+export const base: Table = {
+  'red-velvet': { 0.5: 230, 1: 385, 1.5: 500, 2: 615, 2.5: 730, 3: 845, 3.5: 950, 4: 1065 },
+  snickers: { 0.5: 235, 1: 395, 1.5: 515, 2: 635, 2.5: 760, 3: 875, 3.5: 990, 4: 1105 },
+  'vanilie-capsuni': { 0.5: 230, 1: 390, 1.5: 505, 2: 625, 2.5: 745, 3: 855, 3.5: 970, 4: 1085 },
+  oreo: { 0.5: 240, 1: 405, 1.5: 530, 2: 655, 2.5: 785, 3: 905, 3.5: 1025, 4: 1145 },
+  medovik: { 0.5: 235, 1: 395, 1.5: 515, 2: 630, 2.5: 750, 3: 865, 3.5: 975, 4: 1090 },
+  'mango-maracuja': { 0.5: 250, 1: 425, 1.5: 555, 2: 690, 2.5: 830, 3: 965, 3.5: 1095, 4: 1225 },
+  raffaello: { 0.5: 290, 1: 505, 1.5: 675, 2: 855, 2.5: 1035, 3: 1215, 3.5: 1385, 4: 1560 },
+}
+
+/** decorul din poză: tort -> kg -> lei; 0 = are doar text */
+export const decor: Table = {
+  'funda-roz': { 0.5: 145, 1: 180, 1.5: 210, 2: 230, 2.5: 250, 3: 270, 3.5: 290, 4: 310 },
+  'negru-auriu': { 0.5: 215, 1: 335, 1.5: 375, 2: 400, 2.5: 435, 3: 465, 3.5: 495, 4: 525 },
+  'buchet-mama': { 0.5: 115, 1: 150, 1.5: 190, 2: 200, 2.5: 215, 3: 235, 3.5: 245, 4: 260 },
+  'inima-rubin': { 0.5: 225, 1: 305, 1.5: 375, 2: 600, 2.5: 670, 3: 750 },
+  'ursulet-baloane': { 0.5: 135, 1: 160, 1.5: 185, 2: 195, 2.5: 205, 3: 225, 3.5: 235, 4: 250 },
+  lalele: { 0.5: 105, 1: 130, 1.5: 165, 2: 175, 2.5: 190, 3: 210, 3.5: 225, 4: 240 },
+  'macarons-flori': { 0.5: 120, 1: 130, 1.5: 145, 2: 155, 2.5: 170, 3: 180, 3.5: 190, 4: 205 },
+  'doi-ursuleti': { 0.5: 175, 1: 210, 1.5: 235, 2: 255, 2.5: 275, 3: 300, 3.5: 325, 4: 350 },
+  'fluturi-albi': { 0.5: 70, 1: 75, 1.5: 90, 2: 95, 2.5: 105, 3: 115, 3.5: 120, 4: 130 },
+  'inimi-rosii': { 0.5: 180, 1: 240, 1.5: 285, 2: 335, 2.5: 375, 3: 420 },
+  'bento-mesaj': { 0.5: 0, 1: 0, 1.5: 0, 2: 0, 2.5: 0, 3: 0, 3.5: 0, 4: 0 },
+  'doar-tu': { 0.5: 70, 1: 80, 1.5: 95, 2: 110, 2.5: 120, 3: 130 },
+  'pisica-somnoroasa': { 0.5: 70, 1: 70, 1.5: 80, 2: 90, 2.5: 95, 3: 100, 3.5: 105, 4: 110 },
+  'ursulet-inima': { 0.5: 110, 1: 125, 1.5: 145, 2: 150, 2.5: 165, 3: 180, 3.5: 195, 4: 210 },
+  'ursulet-nor': { 0.5: 165, 1: 195, 1.5: 220, 2: 240, 2.5: 260, 3: 285, 3.5: 305, 4: 325 },
+  'iepuras-nor': { 0.5: 170, 1: 205, 1.5: 230, 2: 250, 2.5: 275, 3: 300, 3.5: 320, 4: 345 },
+  'sfantul-botez': { 0.5: 240, 1: 305, 1.5: 345, 2: 385, 2.5: 415, 3: 450, 3.5: 475, 4: 505 },
+  'inima-catifea': { 0.5: 260, 1: 350, 1.5: 430, 2: 685, 2.5: 760, 3: 845 },
+  'fluturi-perle': { 0.5: 80, 1: 85, 1.5: 105, 2: 110, 2.5: 120, 3: 125, 3.5: 135, 4: 145 },
 }

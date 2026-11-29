@@ -5,7 +5,7 @@ const BASE = process.env.TELEGRAM_API_BASE || 'https://api.telegram.org'
 export const telegramReady = () => Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID)
 
 export const esc = (s: string) =>
-  s.replace(/[\u0000-\u0009\u000b-\u001f\u007f‪-‮⁦-⁩]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  s.replace(/\t/g, ' ').replace(/[\u0000-\u0009\u000b-\u001f\u007f‪-‮⁦-⁩]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /** `unsure` = nu știm dacă Telegram a primit (conexiune căzută sau răspuns întârziat) */
 class TgError extends Error {
@@ -29,16 +29,17 @@ async function once(method: string, body: () => FormData | string, timeout: numb
   throw new TgError(`Telegram ${method} ${r.status}: ${(j.description ?? '').slice(0, 200)}`, r.status >= 500, r.status === 429 ? Math.min(20, j.parameters?.retry_after ?? 2) : 0)
 }
 
-/** Repetă când Telegram cere să așteptăm sau are o problemă de moment. */
-async function call(method: string, body: () => FormData | string, o: { timeout: number; retryUnsure: boolean }): Promise<Reply> {
+/** Repetă când Telegram cere să așteptăm sau are o problemă de moment; `end` = ora după care nu mai are rost. */
+async function call(method: string, body: () => FormData | string, o: { timeout: number; retryUnsure: boolean; end?: number }): Promise<Reply> {
   for (let i = 0; ; i++) {
     try {
-      return await once(method, body, o.timeout)
+      return await once(method, body, Math.min(o.timeout, o.end ? Math.max(1_000, o.end - Date.now()) : o.timeout))
     } catch (e) {
       const t = e as TgError
       const again = t.wait > 0 || (t.unsure && o.retryUnsure)
-      if (!again || i >= 2) throw e
-      await sleep(t.wait ? t.wait * 1000 + 200 : 900 * (i + 1))
+      const pause = t.wait ? t.wait * 1000 + 200 : 900 * (i + 1)
+      if (!again || i >= 2 || (o.end && Date.now() + pause > o.end - 1_000)) throw e
+      await sleep(pause)
     }
   }
 }
@@ -91,47 +92,37 @@ export async function notify(text: string, buttons: { text: string; url: string 
 const photoForm = (d: Delivery, p: Photo) => () => {
   const f = new FormData()
   f.append('chat_id', d.chat)
-  if (p.caption) f.append('caption', p.caption.slice(0, 1000))
+  f.append('caption', p.caption)
   const r = replyTo(d)
   if (r) f.append('reply_parameters', JSON.stringify(r))
   f.append('photo', blob(p), 'poza.jpg')
   return f
 }
-const albumForm = (d: Delivery, photos: Photo[]) => () => {
-  const f = new FormData()
-  f.append('chat_id', d.chat)
-  const r = replyTo(d)
-  if (r) f.append('reply_parameters', JSON.stringify(r))
-  f.append('media', JSON.stringify(photos.map((p, k) => ({ type: 'photo', media: `attach://p${k}`, ...(p.caption ? { caption: p.caption.slice(0, 1000) } : {}) }))))
-  photos.forEach((p, k) => f.append(`p${k}`, blob(p), `poza${k + 1}.jpg`))
-  return f
-}
+/** cât poate dura totul, de la începutul cererii: funcția de pe server se oprește la 60 de secunde */
+const PHOTOS_MS = 45_000
 
 /**
- * Pozele pleacă după ce clientul a primit confirmarea, ca album, în răspuns la mesajul comenzii.
- * Dacă Telegram le refuză, una câte una. Dacă nu știm sigur că au ajuns, echipa e anunțată, fără să le dublăm.
+ * Pozele pleacă după ce clientul a primit confirmarea, una câte una, în răspuns la mesajul comenzii,
+ * exact cum le-a încărcat clientul: într-un album Telegram le taie marginile.
+ * Dacă nu știm sigur că o poză a ajuns, echipa e anunțată, fără să o dublăm.
  */
-export async function sendPhotos(to: Delivery[], photos: Photo[]): Promise<void> {
-  const opt = { timeout: 45_000, retryUnsure: false }
+export async function sendPhotos(to: Delivery[], photos: Photo[], start: number): Promise<void> {
+  const end = start + PHOTOS_MS
   await Promise.all(to.map(async (d) => {
-    let lost = 0, unsure = 0
-    const single = async (p: Photo) => {
-      try { await call('sendPhoto', photoForm(d, p), opt) } catch (e) {
-        console.error('[telegram] poza', e)
-        if ((e as TgError).unsure) unsure++
-        else lost++
+    const lost: number[] = [], unsure: number[] = []
+    for (let k = 0; k < photos.length; k++) {
+      if (end - Date.now() < 2_000) { lost.push(k + 1); continue }
+      try { await call('sendPhoto', photoForm(d, photos[k]), { timeout: 25_000, retryUnsure: false, end }) } catch (e) {
+        console.error('[telegram] poza', k + 1, e)
+        ;((e as TgError).unsure ? unsure : lost).push(k + 1)
       }
     }
-    if (photos.length === 1) await single(photos[0])
-    else if (photos.length) {
-      try { await call('sendMediaGroup', albumForm(d, photos), opt) } catch (e) {
-        console.error('[telegram] albumul', e)
-        if ((e as TgError).unsure) unsure = photos.length
-        else for (const p of photos) await single(p)
-      }
-    }
-    if (!lost && !unsure) return
-    const text = lost ? `⚠️ ${lost === 1 ? 'O poză nu a ajuns' : `${lost} poze nu au ajuns`}. Cere-le clientului pe WhatsApp.` : '⚠️ Pozele au întârziat. Dacă nu apar aici, cere-le clientului pe WhatsApp.'
-    await call('sendMessage', () => JSON.stringify({ chat_id: d.chat, text, reply_parameters: replyTo(d) }), { timeout: 10_000, retryUnsure: true }).catch((e) => console.error('[telegram]', e))
+    if (!lost.length && !unsure.length) return
+    const which = (l: number[]) => (photos.length === 1 ? 'Poza' : l.length === 1 ? `Poza ${l[0]}` : `Pozele ${l.slice(0, -1).join(', ')} și ${l[l.length - 1]}`)
+    const text = [
+      lost.length ? `⚠️ ${which(lost)} nu ${lost.length === 1 ? 'a' : 'au'} ajuns. Cere-${lost.length === 1 ? 'o' : 'le'} clientului pe WhatsApp.` : '',
+      unsure.length ? `⚠️ ${which(unsure)} ${unsure.length === 1 ? 'a' : 'au'} întârziat. Dacă nu apar${unsure.length === 1 ? 'e' : ''} aici, cere-${unsure.length === 1 ? 'o' : 'le'} clientului pe WhatsApp.` : '',
+    ].filter(Boolean).join('\n')
+    await call('sendMessage', () => JSON.stringify({ chat_id: d.chat, text, reply_parameters: replyTo(d) }), { timeout: 8_000, retryUnsure: true }).catch((e) => console.error('[telegram]', e))
   }))
 }

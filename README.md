@@ -1,6 +1,6 @@
 # ChocoTort — site de torturi la comandă
 
-Next.js, fără bază de date. Comenzile vin direct în Telegram, cu pozele clientului și notele puse de el pe ele.
+Next.js, fără bază de date. Comenzile vin direct în Telegram, cu pozele clientului, exact cum le-a încărcat, și toate detaliile.
 
 ## Pornire
 
@@ -25,29 +25,32 @@ Fără aceste două valori, formularul îi spune clientului să sune.
 
 | Ce | Fișier |
 |---|---|
-| Nume, telefon, adresă, program, zile libere, rețele | `src/config/site.ts` |
-| Torturi, greutăți, gusturi oferite, categorii | `src/data/torturi.ts` |
+| Nume, telefon, Viber, WhatsApp, Telegram, adresă, program, zile libere, rețele | `src/config/site.ts` |
+| Greutățile | `src/data/greutati.ts`, apoi cifrele din `costuri/` și `npm run preturi` |
+| Torturi, gusturi recomandate, categorii | `src/data/torturi.ts` |
 | Prețurile | `costuri/` + `npm run preturi` (mai jos), sau direct în `src/data/preturi.ts` |
 | Gusturi, alergeni, straturi | `src/data/gusturi.ts` |
-| „Vrei un tort ca în poză?”: câte poze, câte puncte, greutăți | `src/data/cerere.ts` |
+| „Vrei un tort ca în poză?”: câte poze, greutăți | `src/data/cerere.ts` |
 | Traducerea rusă (cheia este textul românesc) | `src/i18n/ru.ts` |
 | Ce torturi apar în prima pagină | `heroSlugs` și `homeSlugs`, la finalul `src/data/torturi.ts` |
 
-**Tort nou:** pune poza decupată în `public/torturi/nume.webp`, adaugă un rând în `src/data/torturi.ts` (w și h sunt dimensiunile pozei), decorul lui în `costuri/torturi.mjs`, traducerea în `src/i18n/ru.ts`, apoi rulează `npm run preturi`.
+**Tort nou:** pune poza decupată în `public/torturi/nume.webp`, adaugă un rând în `src/data/torturi.ts` (w și h sunt dimensiunile pozei), decorul lui în `costuri/decor-marimi.mjs`, traducerea în `src/i18n/ru.ts`, apoi rulează `npm run preturi`.
 
 ## Prețuri
 
-Prețul fiecărui tort pleacă de la ce costă el: ingrediente, decor, ambalaj, curent, gaz, apă, pierderi, uzura aparatelor, muncă. Calculul stă în folderul `costuri/`, **numai pe calculatorul tău**: e în `.gitignore`, ca rețetele și costurile să nu ajungă pe GitHub. Fă-ți o copie de rezervă.
+Prețul unui tort = **tort simplu** (după gust și greutate, cu textul pe el inclus) + **decor** (după tort și greutate). Tortul care are doar text nu plătește decor. Clientul poate alege oricare din cele 7 gusturi și orice greutate din `src/data/greutati.ts`; la un tort care nu se poate face oricât de mare, pune `maxKg` în `src/data/torturi.ts`.
+
+Fiecare parte pleacă de la ce costă: ingrediente, decor, ambalaj, curent, gaz, apă, pierderi, uzura aparatelor, muncă. Calculul stă în folderul `costuri/`, **numai pe calculatorul tău**: e în `.gitignore`, ca rețetele și costurile să nu ajungă pe GitHub. Fă-ți o copie de rezervă.
 
 | Ce schimbi | Fișier |
 |---|---|
 | Prețul fiecărui ingredient | `costuri/ingrediente.mjs` |
-| Decor, cutii, discuri, velur | `costuri/ambalaj-decor.mjs` |
+| Cutii, discuri, consumabile (și prețurile de referință la decor) | `costuri/ambalaj-decor.mjs` |
 | Rețeta fiecărui gust, la 1 kg | `costuri/retete.mjs` |
-| Ce decor și câte ore cere fiecare tort | `costuri/torturi.mjs` |
-| Adaosul, ora de muncă, energia, pierderile | sus, în `costuri/calcul.mjs` |
+| Ce costă și câte ore cere decorul, la fiecare greutate | `costuri/decor-marimi.mjs` |
+| Adaosul, ora de muncă, energia, orele unui tort simplu | sus, în `costuri/calcul.mjs` |
 
-Apoi `npm run preturi`: rescrie `src/data/preturi.ts` (ce vede site-ul) și `costuri/RAPORT.md` (tot calculul, tort cu tort).
+Apoi `npm run preturi`: rescrie `src/data/preturi.ts` (ce vede site-ul) și `costuri/RAPORT.md` (tot calculul).
 
 ## Publicare
 
@@ -72,6 +75,7 @@ Torturile și feliile sunt din pozele tale, decupate. Fiecare felie e tăiată p
 Nimic nu s-a șters, doar nu mai apare pe site:
 
 - `arhiva-cod/fa-ti-singur-tortul` — secțiunea „Fă-ți singur tortul” (motor, interfață, modele);
+- `arhiva-cod/poza-cu-puncte` — fișa după poză cu puncte, note și culori alese direct pe poză;
 - `arhiva-cod/versiunea-roz-src.tar.gz` — codul întregii versiuni roz, dinainte de redesign;
 - `arhiva-poze` — pozele scoase din vitrină, inclusiv felia de fistic; `arhiva-poze/vitrina-stoc` sunt torturile de dinaintea pozelor tale.
 

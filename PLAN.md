@@ -11,6 +11,10 @@
 > **Revizia 6.** Numele și logoul ChocoTort. Prețuri calculate din costul fiecărui tort (folderul privat `costuri/`, `npm run preturi`), un bento nou, simplu, cu mesaj. Mesajul din Telegram e mai clar: etichete, culori numite, note grupate pe poze, numere mai mari pe poze.
 >
 > **Revizia 7.** Feliile vechi au fost scoase; cele șapte gusturi folosesc pozele clientului, decupate. „Ce e înăuntru”: fiecare felie e tăiată pe linia dintre blat și cremă, fiecare strat are și fața de sus, iar la derulare straturile se ridică pe rând. Descrierile și compoziția fiecărui gust urmează pozele.
+>
+> **Revizia 8.** Telefon, Viber, WhatsApp și Telegram, adresa și programul reale. Orice tort se poate comanda cu oricare din cele 7 gusturi, de la 500 g la 4 kg (inimile și formele speciale până la 3 kg); prețul = tort simplu + decor, iar textul e gratuit. Vitrina arată prețurile la 500 g. Buton „Înapoi la vitrină”, care întoarce clientul exact unde era. Pozele comenzii vin pe Telegram una câte una, întregi.
+>
+> **Revizia 9.** Fișa după poză e mai simplă: clientul încarcă poza, alege greutatea și gustul, scrie textul de pe tort și ce mai e de știut, apoi datele de contact, ziua, livrarea și mențiunile. Nu se mai apasă pe poză. Pe Telegram vine poza neatinsă și toate detaliile. Varianta cu puncte, note și culori e în `arhiva-cod/poza-cu-puncte`. Vitrina se poate ordona după preț, crescător sau descrescător. Emailul și rețelele reale sunt pe site.
 
 Numele este **ChocoTort** (planul de mai jos a fost scris când numele de lucru era Bezea).
 Numele, telefonul, adresa, programul și rețelele stau într-un singur fișier, `src/config/site.ts`, și se schimbă în două minute.

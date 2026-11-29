@@ -4,7 +4,13 @@
 .cols p { color: var(--text-2); }
 .cols p a, .legal a { display: inline-flex; align-items: center; min-height: 44px; }
 .cols ul { display: grid; color: var(--text-2); }
-.cols li a { display: inline-flex; align-items: center; min-height: 40px; transition: color 0.2s; }
+.chat { display: grid; justify-items: start; color: var(--text-2); }
+.chat a { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; transition: color 0.2s; }
+.chat a:hover { color: var(--text); }
+.chat a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.hours[data-same='true'] { grid-template-columns: 1fr; }
+.hours[data-same='true'] div { justify-content: flex-start; gap: 22px; }
+.cols li a { display: inline-flex; align-items: center; min-height: 44px; transition: color 0.2s; }
 .cols li a:hover, .cols p a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
 .hours { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 40px; color: var(--text-2); }
 .hours div { display: flex; justify-content: space-between; gap: 14px; white-space: nowrap; }
