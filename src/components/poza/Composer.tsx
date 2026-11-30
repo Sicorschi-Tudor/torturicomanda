@@ -175,7 +175,7 @@ export function Composer({ id, cta = false, paste = false, invalid }: { id: stri
           <span className={s.lab} id={`${id}-gu`}>{t('Gust')}</span>
           <div className={s.flavs} role="group" aria-labelledby={`${id}-gu`}>
             <button type="button" aria-pressed={!r.flavour} onClick={() => touch({ flavour: '' })}><i className={s.any}>?</i><span>{t('Mă sfătuiți')}</span></button>
-            {flavours.map((f) => <button type="button" key={f.id} aria-pressed={r.flavour === f.id} onClick={() => touch({ flavour: f.id })}><i><Image src={f.image} alt="" width={120} height={120} /></i><span>{t(f.name)}</span></button>)}
+            {flavours.map((f) => <button type="button" key={f.id} aria-pressed={r.flavour === f.id} onClick={() => touch({ flavour: f.id })}><i><Image src={f.image} alt="" width={120} height={120} sizes="72px" /></i><span>{t(f.name)}</span></button>)}
           </div>
         </div>
 

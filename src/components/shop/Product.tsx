@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import { cakeBySlug, cakes, occasions } from '@/data/torturi'
 import { flavourById } from '@/data/gusturi'
 import { portions } from '@/i18n'
+import { site } from '@/config/site'
 import { useLang } from '@/i18n/client'
 import { minDate } from '@/lib/dates'
 import { cakeLead, catalogParts, catalogPrice } from '@/lib/price'
 import { askShelf, shelfHref } from '@/lib/vitrina'
 import { flyToCart } from '@/lib/fly'
-import { gsap, reduced, useGSAP } from '@/lib/gsap'
+import { gsap, reduced, useGSAP, late } from '@/lib/gsap'
 import { cuts, roundPoly } from '@/lib/wedge'
 import { useCart } from '@/store/cart'
 import { Price } from '@/components/ui/Price'
@@ -23,7 +24,7 @@ const cols = (n: number) => (n % 5 === 0 ? 5 : n % 4 === 0 ? 4 : 3)
 const order = ['urca', 'coboara', 'felie', 'usa', 'bloc']
 
 export function Product({ slug }: { slug: string }) {
-  const { t, lei, kg, portions: portii, dayMonth } = useLang()
+  const { t, tn, lei, kg, portions: portii, dayMonth } = useLang()
   const c = cakeBySlug[slug]
   const at = cakes.findIndex((x) => x.slug === slug)
   const prev = cakes[(at - 1 + cakes.length) % cakes.length], next = cakes[(at + 1) % cakes.length]
@@ -64,12 +65,16 @@ export function Product({ slug }: { slug: string }) {
 
   useGSAP(() => {
     if (reduced()) return
+    const seen = late()
+    if (!seen) {
     gsap.set('[data-l]', { yPercent: 115 })
     gsap.set('[data-shape]', { clipPath: 'inset(100% 0 0 0)' })
     gsap.set('[data-drop]', { y: 120, opacity: 0, scale: 0.84, rotate: 4 })
     gsap.set('[data-row]', { y: 34, opacity: 0 })
     gsap.set('[data-seal]', { scale: 0, rotate: -120 })
+    }
     const off = onRevealed(() => {
+      if (seen) return
       gsap.timeline({ delay: 0.05 })
         .to('[data-shape]', { clipPath: 'inset(0% 0 0 0)', duration: 1.2, ease: 'expo.out' })
         .to('[data-drop]', { y: 0, opacity: 1, scale: 1, rotate: 0, duration: 1.3, ease: 'expo.out' }, 0.15)
@@ -122,10 +127,10 @@ export function Product({ slug }: { slug: string }) {
           <div className={s.stage}>
             <div className={s.shape} data-light={c.dark} aria-hidden="true"><svg data-shape viewBox="0 0 600 600" preserveAspectRatio="none"><path d={roundPoly(cuts[order[at % order.length]], 24)} /></svg></div>
             <div className={s.tilt}><div className={s.scale}><div data-drop className={s.drop}>
-              <Image ref={img} src={c.image} alt={t(c.alt)} width={c.w} height={c.h} priority sizes="(max-width: 1000px) 88vw, 48vw" style={{ height: `${c.scale * 100}%` }} />
+              <Image ref={img} src={c.image} alt={t(c.alt)} width={c.w} height={c.h} priority fetchPriority="high" sizes="(max-width: 1000px) 88vw, 48vw" style={{ height: `${c.scale * 100}%` }} />
             </div></div></div>
-            <div data-seal className={s.seal} role="img" aria-label={t('Gata cel mai devreme {d}. {p}.', { d: first, p: portii(w) })}>
-              <svg viewBox="0 0 160 160" aria-hidden="true"><defs><path id="sg" d="M80 80m-60 0a60 60 0 1 1 120 0a60 60 0 1 1 -120 0" /></defs><text><textPath href="#sg" textLength="368">{t('gata cel mai devreme {d} •', { d: first || '…' })}</textPath></text></svg>
+            <div data-seal className={s.seal} role="img" aria-label={t('Gata cel mai devreme {d}. {p}.', { d: first || tn(cakeLead(slug, w), 'într-o zi', 'în {n} zile'), p: portii(w) })}>
+              <svg viewBox="0 0 160 160" aria-hidden="true"><defs><path id="sg" d="M80 80m-60 0a60 60 0 1 1 120 0a60 60 0 1 1 -120 0" /></defs><text><textPath href="#sg" textLength="368">{t('gata cel mai devreme {d} •', { d: first || tn(cakeLead(slug, w), 'într-o zi', 'în {n} zile') })}</textPath></text></svg>
               <span aria-hidden="true"><b>{portions(w)}</b><small>{portii(w).replace(/^\d+ (de )?/, '')}</small></span>
             </div>
             <div className={s.nav}>
@@ -138,8 +143,8 @@ export function Product({ slug }: { slug: string }) {
           </div>
 
           <div className={s.panel}>
-            <nav data-row className={s.tags} aria-label={t('Categorii')}><TLink href="/torturi">{t('Vitrina')}</TLink>{tags.map((o) => <TLink key={o.id} href={`/torturi?ocazie=${o.id}`}>{t(o.name)}</TLink>)}</nav>
-            <h1 aria-label={t(c.name)}>{t(c.name).split(' ').map((x, i) => <span key={i} aria-hidden="true"><span className="cuv"><span data-l style={{ display: 'inline-block' }}>{x}</span></span>{' '}</span>)}</h1>
+            <nav data-row className={s.tags} aria-label={t('Categorii')}><TLink href="/torturi">{t('Vitrina')}</TLink>{tags.map((o) => <TLink key={o.id} href={`/torturi/${o.path}`}>{t(o.name)}</TLink>)}</nav>
+            <h1>{t(c.name).split(' ').map((x, i) => <span key={i}><span className="cuv"><span data-l style={{ display: 'inline-block' }}>{x}</span></span>{' '}</span>)}</h1>
             <p data-row className={s.story}>{t(c.story)}</p>
 
             <fieldset data-row className={s.field}>
@@ -150,7 +155,7 @@ export function Product({ slug }: { slug: string }) {
                   return (
                     <label key={id} data-on={fl === id}>
                       <input type="radio" name="gust" className="sr" checked={fl === id} onChange={() => setFl(id)} />
-                      <span className={s.fpic}><Image src={x.image} alt="" width={220} height={180} /></span>
+                      <span className={s.fpic}><Image src={x.image} alt="" width={220} height={180} sizes="(max-width: 760px) 22vw, 96px" /></span>
                       <b>{t(x.name)}</b>
                     </label>
                   )
@@ -216,6 +221,8 @@ export function Product({ slug }: { slug: string }) {
         <div data-fact><dt>{t('Decor')}</dt><dd>{c.look.map((x) => t(x)).join(', ')}</dd></div>
         <div data-fact><dt>{t('Alergeni')}</dt><dd>{[...new Set([...f.allergens, ...(c.allergens ?? [])])].map((x) => t(x)).join(', ')}. {t('Lucrăm în același spațiu cu migdale, nuci, arahide, soia și gluten.')}</dd></div>
         <div data-fact><dt>{t('Păstrare')}</dt><dd>{t('La frigider, 72 de ore. Scoate-l cu 30 de minute înainte de tăiere.')}</dd></div>
+        <div data-fact><dt>{t('Comandă')}</dt><dd>{tn(cakeLead(slug, w), 'Cu cel puțin o zi înainte, pe site la orice oră. Te sunăm să confirmăm.', 'Cu cel puțin {n} zile înainte, pe site la orice oră. Te sunăm să confirmăm.')}</dd></div>
+        <div data-fact><dt>{t('Livrare')}</dt><dd>{t('{a} în Chișinău, {b} în suburbii, gratuită de la {c}. Sau ridici gratuit din Botanica, bd. Dacia 60/12.', { a: lei(site.delivery.chisinau), b: lei(site.delivery.suburbii), c: lei(site.delivery.freeFrom) })} <TLink href="/livrare">{t('Detalii')}</TLink></dd></div>
         <div data-fact><dt>{t('Preț')}</dt><dd>{t('{p} pe kilogram la {kg}, fără decor.', { p: lei(Math.round(base / w)), kg: kg(w) })} {t('Cu cât tortul e mai mare, cu atât kilogramul e mai ieftin.')}</dd></div>
       </dl>
 

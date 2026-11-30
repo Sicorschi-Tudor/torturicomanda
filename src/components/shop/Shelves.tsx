@@ -1,7 +1,7 @@
 'use client'
 import { useRef } from 'react'
 import type { Cake } from '@/data/torturi'
-import { ScrollTrigger, gsap, reduced, useGSAP } from '@/lib/gsap'
+import { ScrollTrigger, gsap, inView, late, reduced, useGSAP } from '@/lib/gsap'
 import { CakeCard } from './CakeCard'
 import s from './shelves.module.css'
 
@@ -9,7 +9,7 @@ export function Shelves({ cakes, cols = 3, priority = 0, flavour }: { cakes: Cak
   const root = useRef<HTMLDivElement>(null)
   useGSAP(() => {
     if (reduced()) return
-    const cards = gsap.utils.toArray<HTMLElement>('[data-card]')
+    const cards = gsap.utils.toArray<HTMLElement>('[data-card]').filter((c) => !(late() && inView(c)))
     gsap.set(cards, { y: 70, opacity: 0 })
     cards.forEach((c) => gsap.set(c.querySelector('[data-cake] img'), { y: 46, scale: 0.86, transformOrigin: '50% 100%' }))
     ScrollTrigger.batch(cards, {

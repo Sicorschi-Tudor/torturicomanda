@@ -3,13 +3,13 @@ import { WEIGHTS } from './greutati.ts'
 
 export type Occasion = 'bento' | '14-februarie' | '8-martie' | 'copii' | 'zi-de-nastere'
 
-/** `cake` = tortul din poza categoriei */
-export const occasions: { id: Occasion; name: string; line: string; cake: string }[] = [
-  { id: 'bento', name: 'Bento', line: 'Mici, pentru doi sau pentru un mesaj. Gata în două zile.', cake: 'pisica-somnoroasa' },
-  { id: '14-februarie', name: '14 februarie', line: 'Inimi tăiate ca diamantul și cuvinte scrise cu cremă, oricât de directe le vrei.', cake: 'inima-catifea' },
-  { id: '8-martie', name: '8 martie', line: 'Flori modelate de mână, fluturi și cuvinte calde, pe torturi curate.', cake: 'buchet-mama' },
-  { id: 'copii', name: 'Pentru copii', line: 'Ursuleți, iepurași și baloane, pentru zile de naștere, cumătrii și botezuri.', cake: 'ursulet-baloane' },
-  { id: 'zi-de-nastere', name: 'Zile de naștere', line: 'De la discret la spectaculos, cu textul tău.', cake: 'funda-roz' },
+/** `cake` = tortul din poza categoriei; `path` = adresa ei: /torturi/<path> */
+export const occasions: { id: Occasion; path: string; name: string; line: string; cake: string }[] = [
+  { id: 'bento', path: 'bento', name: 'Bento', line: 'Mici, pentru doi sau pentru un mesaj. Gata în două zile.', cake: 'pisica-somnoroasa' },
+  { id: '14-februarie', path: '14-februarie', name: '14 februarie', line: 'Inimi tăiate ca diamantul și cuvinte scrise cu cremă, oricât de directe le vrei.', cake: 'inima-catifea' },
+  { id: '8-martie', path: '8-martie', name: '8 martie', line: 'Flori modelate de mână, fluturi și cuvinte calde, pe torturi curate.', cake: 'buchet-mama' },
+  { id: 'copii', path: 'pentru-copii', name: 'Pentru copii', line: 'Ursuleți, iepurași și baloane, pentru zile de naștere, cumătrii și botezuri.', cake: 'ursulet-baloane' },
+  { id: 'zi-de-nastere', path: 'zile-de-nastere', name: 'Zile de naștere', line: 'De la discret la spectaculos, cu textul tău.', cake: 'funda-roz' },
 ]
 
 type Raw = {

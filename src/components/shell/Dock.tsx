@@ -6,7 +6,7 @@ import { useBarePath, useLang } from '@/i18n/client'
 import { gsap, reduced } from '@/lib/gsap'
 import { useCart } from '@/store/cart'
 import { Bag, Camera, Grid, Home, Phone } from '@/components/ui/icons'
-import { askShelf, shelfHref } from '@/lib/vitrina'
+import { askShelf, isShelf, shelfHref } from '@/lib/vitrina'
 import { TLink } from './Glaze'
 import s from './dock.module.css'
 
@@ -53,10 +53,10 @@ export function Dock() {
   const root = useRef<HTMLElement>(null)
   const o = useRef({ x: 0, k: 0, on: false })
 
-  const page = pathname === '/' ? 'acasa' : pathname.startsWith('/torturi') ? 'vitrina' : pathname.startsWith('/comanda') ? (mod === 'poza' ? 'poza' : 'cos') : ''
+  const page = pathname === '/' ? 'acasa' : pathname.startsWith('/torturi') ? 'vitrina' : pathname === '/tort-dupa-poza' ? 'poza' : pathname.startsWith('/comanda') ? (mod === 'poza' ? 'poza' : 'cos') : ''
   const id = tap ?? (open ? 'cos' : page)
   // pe pagina unui tort, „Vitrina” întoarce exact de unde ai plecat
-  const onCake = pathname.startsWith('/torturi/')
+  const onCake = pathname.startsWith('/torturi/') && !isShelf(pathname)
   const [shelf, setShelf] = useState('/torturi')
   useEffect(() => { setShelf(onCake ? shelfHref() : '/torturi') }, [onCake, pathname])
   useEffect(() => { setTap(null) }, [pathname, mod, open])

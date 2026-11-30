@@ -6,8 +6,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, type Compone
 import { site } from '@/config/site'
 import { localPath } from '@/i18n'
 import { useLang } from '@/i18n/client'
-import { ScrollTrigger, gsap, reduced } from '@/lib/gsap'
-import { dropShelf, isShelf, rememberShelf, shelfScroll } from '@/lib/vitrina'
+import { ScrollTrigger, gsap, late, onTime, reduced } from '@/lib/gsap'
+import { dropShelf, isShelf, rememberShelf, shelfScroll, movedShelf } from '@/lib/vitrina'
 import s from './glaze.module.css'
 
 /**
@@ -117,9 +117,11 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
       return
     }
     busy.current = true
+    onTime()
     going.current = href
     pending.current = url.pathname
     setOpen(false)
+    root.current!.style.animation = 'none'
     root.current!.style.visibility = 'visible'
     run('cover', () => {
       router.push(href)
@@ -172,8 +174,19 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
         if (y > 0 && !location.hash) [0, 350].forEach((d) => setTimeout(() => (lenis.current ? lenis.current.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y)), d))
       } catch {}
       if (!reduced()) {
-        busy.current = true
-        reveal()
+        const el = root.current!
+        if (late()) {
+          // cortina pleacă deja singură: o lăsăm să termine
+          setOpen(true)
+          const an = el.getAnimations()[0]
+          const done = () => { if (busy.current) return; el.style.animation = 'none'; el.style.visibility = 'hidden' }
+          if (an && an.playState !== 'finished') an.finished.then(done, () => {})
+          else done()
+        } else {
+          el.style.animation = 'none'
+          busy.current = true
+          reveal()
+        }
       }
       if (location.hash) {
         gsap.delayedCall(0.9, () => {
@@ -183,6 +196,7 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
       }
       return
     }
+    if (movedShelf()) return
     lenis.current?.resize()
     const hash = location.hash
     // înapoi în vitrină: exact unde era
@@ -209,7 +223,7 @@ export function GlazeProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={{ go, lenis: () => lenis.current }}>
       {children}
-      <div ref={root} className={s.root} aria-hidden="true">
+      <div ref={root} data-glaze className={s.root} aria-hidden="true">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
           <path ref={a} className={s.a} d="M 0 0 H 100 V 100 H 0 Z" />
           <path ref={b} className={s.b} d="M 0 0 H 100 V 100 H 0 Z" />

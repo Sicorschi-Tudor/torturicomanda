@@ -52,7 +52,7 @@ export function CartDrawer() {
       <div className={s.veil} onClick={() => setOpen(false)} />
       <aside ref={ref} className={s.panel} role="dialog" aria-modal="true" aria-label={t('Coșul tău')} data-lenis-prevent>
         <div className={s.head}>
-          <h2 className={s.title}>{t('Coșul tău')}</h2>
+          <p className={`titlu ${s.title}`}>{t('Coșul tău')}</p>
           <button className="rotund" onClick={() => setOpen(false)} aria-label={t('Închide coșul')}><Close /></button>
         </div>
         {items.length === 0 ? (
@@ -68,7 +68,7 @@ export function CartDrawer() {
                 const d = describeItem(i)
                 return (
                   <li key={i.key} className={s.item}>
-                    <div className={s.pic}>{d.image && <Image src={d.image} alt="" width={200} height={200} />}</div>
+                    <div className={s.pic}>{d.image && <Image src={d.image} alt="" width={200} height={200} sizes="110px" />}</div>
                     <div className={s.info}>
                       <strong>{t(d.title)}</strong>
                       <span>{kg(d.weight)}, {t(d.flavour)}</span>

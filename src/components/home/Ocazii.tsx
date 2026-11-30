@@ -52,7 +52,7 @@ export function Ocazii() {
               return (
                 <li key={o.id} data-on={i === on}>
                   <i data-line className={s.rule} aria-hidden="true" />
-                  <TLink data-row href={`/torturi?ocazie=${o.id}`} className={s.row} onPointerEnter={(e) => e.pointerType === 'mouse' && setOn(i)} onFocus={() => setOn(i)}>
+                  <TLink data-row href={`/torturi/${o.path}`} className={s.row} onPointerEnter={(e) => e.pointerType === 'mouse' && setOn(i)} onFocus={() => setOn(i)}>
                     <span className={s.name}>{t(o.name)}</span>
                     <span className={s.more}>
                       <em>{t('de la {p}', { p: lei(Math.min(...l.map((c) => catalogFrom(c.slug)))) })}</em>

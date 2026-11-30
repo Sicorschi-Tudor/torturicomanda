@@ -1,5 +1,10 @@
-/** adresa publică; se schimbă aici când apare un domeniu propriu */
+/**
+ * Adresa publică. Când cumperi domeniul: leagă-l în Netlify, pune-l aici ('https://torturicomanda.md') și publică.
+ * Adresele, harta site-ului și datele pentru Google se schimbă singure, iar adresa veche redirecționează spre cea nouă.
+ */
 const LIVE = 'https://torturicomanda.netlify.app'
+/** adresele vechi, care vor trimite spre LIVE (vezi next.config.ts) */
+export const OLD_HOSTS = ['torturicomanda.netlify.app', 'www.torturicomanda.md']
 const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '')
 // un „localhost” rămas în variabile nu are voie să ajungă pe site-ul public
 const url = process.env.NODE_ENV === 'production' && (!envUrl || /\/\/(localhost|127\.)/.test(envUrl)) ? LIVE : envUrl || 'http://localhost:3100'
@@ -10,6 +15,7 @@ const url = process.env.NODE_ENV === 'production' && (!envUrl || /\/\/(localhost
  */
 export const site = {
   name: 'ChocoTort',
+  domain: 'torturicomanda.md',
   tagline: 'Torturi la comandă în Chișinău',
   description:
     'Torturi la comandă în Chișinău: alegi gustul, greutatea și decorul, vezi prețul pe loc și lași precomanda în două minute.',

@@ -1,4 +1,6 @@
-.root { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.root { position: fixed; inset: 0; z-index: 200; pointer-events: none; animation: pleaca 0.7s cubic-bezier(0.7, 0, 0.2, 1) 1.1s forwards; }
+/* pe un telefon lent, pagina nu așteaptă scriptul ca să se vadă */
+@keyframes pleaca { from { clip-path: inset(0 0 0 0); } 99% { visibility: visible; } to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
 .root svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .a { fill: #b98290; }
 .b { fill: var(--negru); }

@@ -1,45 +1,50 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { site } from '@/config/site'
-import { cakeBySlug, cakes } from '@/data/torturi'
-import { lei, tr, type Lang } from '@/i18n'
+import { cakeBySlug, cakes, occasions } from '@/data/torturi'
+import { kg, lei, tr, type Lang } from '@/i18n'
+import { pick } from '@/content/facts'
+import { category, label, paths } from '@/content/pagini'
+import { crumbs, graph, product } from '@/lib/jsonld'
 import { own } from '@/lib/own'
-import { catalogFrom, catalogPrice } from '@/lib/price'
+import { catalogFrom } from '@/lib/price'
 import { Product } from '@/components/shop/Product'
 import { Shelves } from '@/components/shop/Shelves'
 import { BtnLink } from '@/components/ui/Btn'
 import { SplitTitle } from '@/components/ui/SplitTitle'
-import { alternates } from './shell'
+import { Ld, Sec } from '@/components/pagini/Pagina'
+import { AllPrices } from '@/components/pagini/Tabele'
+import { pageMeta } from './meta'
+import { CategoryView, categoryMeta, occasionBy } from './torturi'
 
 export type SlugParams = { params: Promise<{ slug: string }> }
-export const tortParams = () => cakes.map((c) => ({ slug: c.slug }))
+export const tortParams = () => [...cakes.map((c) => ({ slug: c.slug })), ...occasions.map((o) => ({ slug: o.path }))]
 
 export async function tortMeta(lang: Lang, { params }: SlugParams): Promise<Metadata> {
-  const c = own(cakeBySlug, (await params).slug)
+  const slug = (await params).slug
+  const o = occasionBy(slug)
+  if (o) return categoryMeta(lang, o.id)
+  const c = own(cakeBySlug, slug)
   if (!c) return {}
-  return {
-    title: tr(lang, '{name}, tort la comandă de la {p}', { name: tr(lang, c.name), p: lei(lang, catalogFrom(c.slug)) }),
-    description: tr(lang, c.story),
-    alternates: alternates(lang, `/torturi/${c.slug}`),
-    openGraph: { images: [{ url: c.image, width: c.w, height: c.h, alt: tr(lang, c.alt) }] },
-  }
+  const line = tr(lang, c.story).split('. ')[0].replace(/\.$/, '') + '.'
+  const name = tr(lang, c.name), from = lei(lang, catalogFrom(c.slug)), kgs = kg(lang, c.weights[c.weights.length - 1])
+  return pageMeta(lang, `/torturi/${c.slug}`, pick(lang,
+    { title: `${name}, tort la comandă în Chișinău, de la ${from}`, desc: `De la ${from} la 500 g, 7 gusturi, până la ${kgs}${c.canWrite ? ', text inclus' : ''}, livrare în Chișinău. ${line}` },
+    { title: `${name}: торт на заказ в Кишинёве, от ${from}`, desc: `От ${from} за 500 г, 7 начинок, до ${kgs}${c.canWrite ? ', надпись включена' : ''}, доставка по Кишинёву. ${line}` }), c.slug, tr(lang, c.alt))
 }
 
 export async function TortView({ lang, params }: SlugParams & { lang: Lang }) {
-  const c = own(cakeBySlug, (await params).slug)
+  const slug = (await params).slug
+  const occ = occasionBy(slug)
+  if (occ) return <CategoryView lang={lang} id={occ.id} />
+  const c = own(cakeBySlug, slug)
   if (!c) notFound()
   const others = cakes.filter((x) => x.slug !== c.slug).map((x) => ({ x, k: x.occasions.filter((o) => c.occasions.includes(o)).length })).sort((a, b) => b.k - a.k).slice(0, 4).map((o) => o.x)
-  const last = c.weights[c.weights.length - 1]
-  const ld = {
-    '@context': 'https://schema.org', '@type': 'Product', name: tr(lang, c.name), description: tr(lang, c.story), image: site.url + c.image, brand: { '@type': 'Brand', name: site.name },
-    offers: {
-      '@type': 'AggregateOffer', priceCurrency: 'MDL', lowPrice: catalogFrom(c.slug), highPrice: Math.max(...c.flavours.map((f) => catalogPrice(c.slug, last, f))),
-      offerCount: c.weights.length * c.flavours.length, availability: 'https://schema.org/PreOrder',
-    },
-  }
+  const name = tr(lang, c.name), first = occasions.find((o) => o.id === c.occasions[0])!
+  const trail = [{ name: label(lang, 'acasa'), path: '/' }, { name: label(lang, 'torturi'), path: paths.torturi }, { name: category(lang, first.id).h1, path: `/torturi/${first.path}` }, { name, path: `/torturi/${c.slug}` }]
   return (
     <main id="continut">
       <Product slug={c.slug} />
+      <Sec id="preturi" wide title={pick(lang, `Cât costă tortul ${name}`, `Сколько стоит торт «${name}»`)}><AllPrices lang={lang} slug={c.slug} /></Sec>
       <section style={{ padding: 'var(--sect) 0 clamp(20px, 3vw, 50px)' }}>
         <div className="wrap">
           <div style={{ marginBottom: 'clamp(30px,4vw,60px)' }}><SplitTitle>{tr(lang, 'Și acestea')}</SplitTitle></div>
@@ -47,7 +52,7 @@ export async function TortView({ lang, params }: SlugParams & { lang: Lang }) {
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'clamp(34px,4vw,60px)' }}><BtnLink href="/torturi">{tr(lang, 'Vezi toată vitrina')}</BtnLink></div>
         </div>
       </section>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+      <Ld json={graph(product(lang, c), crumbs(lang, trail))} />
     </main>
   )
 }

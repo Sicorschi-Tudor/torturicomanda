@@ -318,7 +318,7 @@ export function Checkout() {
                 const x = describeItem(i)
                 return (
                   <li key={i.key}>
-                    <div className={s.pic}>{x.image && <Image src={x.image} alt="" width={220} height={220} />}</div>
+                    <div className={s.pic}>{x.image && <Image src={x.image} alt="" width={220} height={220} sizes="110px" />}</div>
                     <div className={s.it}>
                       <strong>{t(x.title)}</strong>
                       <span>{kg(x.weight)}, {t(x.flavour)}</span>

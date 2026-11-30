@@ -32,12 +32,12 @@ export function CakeCard({ cake, priority, flavour }: { cake: Cake; priority?: b
   }
   return (
     <article className={s.card} data-card>
-      <TLink href={url} className={s.stage} aria-label={t('{name}, vezi detalii', { name: t(cake.name) })} tabIndex={-1}>
+      <TLink href={url} rel={picked ? 'nofollow' : undefined} className={s.stage} aria-label={t('{name}, vezi detalii', { name: t(cake.name) })} tabIndex={-1}>
         <span className={s.wedge}><Wedge cut="urca" color="var(--gri-2)" /></span>
         <span className={s.cake} data-cake><Image ref={img} src={cake.image} alt={t(cake.alt)} width={cake.w} height={cake.h} priority={priority} sizes="(max-width: 760px) 46vw, 30vw" style={{ height: `${cake.scale * 100}%` }} /></span>
       </TLink>
       <div className={s.text}>
-        <h3><TLink href={url}>{t(cake.name)}</TLink></h3>
+        <h3><TLink href={url} rel={picked ? 'nofollow' : undefined}>{t(cake.name)}</TLink></h3>
         <p><b>{t('de la {p}', { p: lei(price) })}</b><span>{kg(cake.weights[0])}</span></p>
       </div>
       <button className={`rotund ${s.add}`} data-ok={ok} onClick={buy} aria-label={t('Adaugă în coș {what}', { what: [t(cake.name), kg(cake.weights[0]), t(fl.name), lei(price)].join(', ') })}>{ok ? <Check size={21} /> : <Plus size={21} />}</button>

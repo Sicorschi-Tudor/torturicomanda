@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import { site } from '@/config/site'
 import { tr, type Lang } from '@/i18n'
-import { alternates } from './shell'
+import { pageMeta } from './meta'
 
-export const dateMeta = (lang: Lang): Metadata => ({ title: tr(lang, 'Datele tale'), alternates: alternates(lang, '/confidentialitate') })
 
 const blocks: [string, string][] = [
   ['Ce date cerem', 'Numele, prenumele, telefonul, ziua și ora dorite, adresa (doar pentru livrare), mențiunile și pozele pe care alegi să le trimiți. La „Sunați-mă” cerem doar numele și telefonul.'],
@@ -12,6 +11,7 @@ const blocks: [string, string][] = [
   ['Ce rămâne în browserul tău', 'Coșul, limba aleasă, pozele și ce ai completat în formular (până închizi fila) și datele de contact completate ultima dată, ca să nu le scrii din nou. Le poți șterge oricând, golind datele site-ului din browser. Nu folosim cookie-uri de urmărire.'],
   ['Drepturile tale', 'Poți cere oricând să îți spunem ce date avem, să le corectăm sau să le ștergem. Scrie la {email} sau sună la {tel}.'],
 ]
+export const dateMeta = (lang: Lang): Metadata => pageMeta(lang, '/confidentialitate', { title: tr(lang, 'Datele tale'), desc: tr(lang, blocks[0][1]) })
 export function DateView({ lang }: { lang: Lang }) {
   return (
     <main id="continut" className="wrap" style={{ padding: 'clamp(140px,14vw,210px) var(--gutter) var(--sect)', maxWidth: 980 }}>

@@ -1,26 +1,29 @@
 'use client'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { withBrand } from '@/views/meta'
 import { cakeBySlug, cakes, occasions, type Occasion } from '@/data/torturi'
 import { flavours } from '@/data/gusturi'
-import { useLang } from '@/i18n/client'
-import { gsap, reduced, useGSAP } from '@/lib/gsap'
+import { useBarePath, useLang } from '@/i18n/client'
+import { gsap, late, reduced, useGSAP } from '@/lib/gsap'
 import { catalogFrom, catalogPrice } from '@/lib/price'
+import { moveShelf, shelfOccasion, shelfPath } from '@/lib/vitrina'
 import { cuts, roundPoly, type Pt } from '@/lib/wedge'
 import { Liquid } from '@/components/ui/Liquid'
 import { Close, Sort } from '@/components/ui/icons'
 import { SplitTitle } from '@/components/ui/SplitTitle'
+import { category, head } from '@/content/pagini'
+import { CategoryText } from './CategoryText'
 import { Shelves } from './Shelves'
 import { useGlaze } from '@/components/shell/Glaze'
 import s from './catalog.module.css'
 
 type Pick = Occasion | 'toate'
 const tabs: { id: Pick; name: string; line: string; cake: string; cut: string }[] = [
-  { id: 'toate', name: 'Vitrina', line: 'Prețurile de aici sunt la 500 g. Gustul, greutatea și textul le alegi în pagina tortului.', cake: 'negru-auriu', cut: 'coboara' },
+  { id: 'toate', name: 'Vitrina', line: '', cake: 'negru-auriu', cut: 'coboara' },
   ...occasions.map((o, i) => ({ ...o, cut: ['urca', 'felie', 'coboara', 'usa', 'bloc'][i] })),
 ]
-const occOf = (v: string | null): Pick => occasions.find((o) => o.id === v)?.id ?? 'toate'
 /** ordinea după preț; gol = cum sunt așezate în vitrină */
 const sorts = [
   { id: 'crescator', name: 'Cele mai ieftine', label: 'Preț crescător: cele mai ieftine întâi', dir: 'sus' },
@@ -29,33 +32,48 @@ const sorts = [
 const sortOf = (v: string | null) => sorts.find((x) => x.id === v)?.id ?? ''
 const flOf = (v: string | null) => flavours.find((f) => f.id === v)?.id ?? 'toate'
 
-export function Catalog() {
-  const { t: tx, tn, href } = useLang()
+/** Filtrele din adresă se citesc în browser: pagina rămâne statică, cu toate torturile în ea. */
+function Query({ onChange }: { onChange: (q: URLSearchParams) => void }) {
   const q = useSearchParams()
-  const [occ, setOcc] = useState<Pick>(occOf(q.get('ocazie')))
-  const [fl, setFl] = useState(flOf(q.get('gust')))
-  const [sort, setSort] = useState<string>(sortOf(q.get('pret')))
+  useEffect(() => { onChange(new URLSearchParams(q.toString())) }, [q, onChange])
+  return null
+}
+
+export function Catalog() {
+  const { t: tx, tn, href, lang } = useLang()
+  // categoria stă în adresă: /torturi/bento, /torturi/pentru-copii…
+  const occ: Pick = shelfOccasion(useBarePath())?.id ?? 'toate'
+  const [fl, setFl] = useState('toate')
+  const [sort, setSort] = useState<string>('')
   const root = useRef<HTMLDivElement>(null)
   const path = useRef<SVGPathElement>(null)
   const grid = useRef<HTMLDivElement>(null)
+  const first = useRef(true)
   const { lenis } = useGlaze()
   const cur = tabs.find((t) => t.id === occ)!
   const pts = useRef<Pt[]>(cuts[cur.cut].map((p) => [...p] as Pt))
 
   // legăturile din pagină („Torturi cu acest gust”) schimbă și filtrele
-  useEffect(() => { setOcc(occOf(q.get('ocazie'))); setFl(flOf(q.get('gust'))); setSort(sortOf(q.get('pret'))) }, [q])
+  const read = useCallback((q: URLSearchParams) => { setFl(flOf(q.get('gust'))); setSort(sortOf(q.get('pret'))) }, [])
+  const top = occ === 'toate' ? head(lang, 'torturi') : { ...category(lang, occ), lead: tx(cur.line) }
   const pick = (o: Pick, g: string, so = sort) => {
-    setOcc(o)
     setFl(g)
     setSort(so)
     const p = new URLSearchParams()
-    if (o !== 'toate') p.set('ocazie', o)
     if (g !== 'toate') p.set('gust', g)
     if (so) p.set('pret', so)
-    history.replaceState(null, '', href(`/torturi${p.size ? `?${p}` : ''}`))
+    if (o !== occ) moveShelf(href(shelfPath(o)))
+    history.replaceState(null, '', href(shelfPath(o) + (p.size ? `?${p}` : '')))
     // altă categorie sau altă ordine: lista începe de sus. Gustul schimbă doar prețurile, deci rămâi pe loc
     if ((o !== occ || so !== sort) && grid.current && grid.current.getBoundingClientRect().top < 60) lenis() ? lenis()!.scrollTo(grid.current, { offset: -150, duration: 0.8 }) : grid.current.scrollIntoView()
   }
+  // categoria se schimbă fără încărcare, deci titlul filei o urmează; a doua scriere vine după antetul paginii
+  useEffect(() => {
+    const set = () => { document.title = withBrand(top.title) }
+    set()
+    const id = setTimeout(set, 400)
+    return () => clearTimeout(id)
+  }, [top.title])
   const list = useMemo(() => {
     const l = cakes.filter((c) => occ === 'toate' || c.occasions.includes(occ))
     if (!sort) return l
@@ -70,22 +88,25 @@ export function Catalog() {
     const draw = () => path.current?.setAttribute('d', roundPoly(pts.current, 24))
     if (reduced()) { pts.current = target.map((p) => [...p] as Pt); draw(); return }
     pts.current.forEach((p, i) => gsap.to(p, { 0: target[i][0], 1: target[i][1], duration: 0.95, ease: 'expo.out', overwrite: true, onUpdate: draw }))
+    if (first.current && late()) { first.current = false; return }
+    first.current = false
     gsap.fromTo('[data-cur=true]', { y: 60, scale: 0.84, rotate: 5, opacity: 0 }, { y: 0, scale: 1, rotate: 0, opacity: 1, duration: 1, ease: 'expo.out' })
   }, { scope: root, dependencies: [occ] })
 
   return (
     <div ref={root} className={s.root}>
+      <Suspense><Query onChange={read} /></Suspense>
       <div className={s.top}>
         <div className={`wrap ${s.topGrid}`}>
           <div className={s.copy}>
-            <SplitTitle as="h1" key={occ} className={s.h1}>{tx(cur.name)}</SplitTitle>
-            <p key={`p${occ}`}>{tx(cur.line)}</p>
+            <SplitTitle as="h1" key={occ} className={s.h1}>{top.h1}</SplitTitle>
+            <p key={`p${occ}`}>{top.lead}</p>
           </div>
           <div className={s.right} aria-hidden="true">
             <svg viewBox="0 0 600 600" data-light={!!cakeBySlug[cur.cake].dark}><path ref={path} d={roundPoly(cuts[cur.cut], 24)} /></svg>
             {tabs.map((t) => {
               const c = cakeBySlug[t.cake]
-              return <div key={t.id} data-cur={t.id === occ} className={s.cake}><Image src={c.image} alt="" width={c.w} height={c.h} sizes="30vw" priority={t.id === occ} style={{ height: `${c.scale * 100}%` }} /></div>
+              return <div key={t.id} data-cur={t.id === occ} className={s.cake}><Image src={c.image} alt="" width={c.w} height={c.h} sizes="30vw" priority={t.id === occ} fetchPriority={t.id === occ ? 'high' : 'low'} loading={t.id === occ ? undefined : 'lazy'} style={{ height: `${c.scale * 100}%` }} /></div>
             })}
           </div>
         </div>
@@ -93,7 +114,7 @@ export function Catalog() {
       <div className={s.filterBar}>
         <Liquid className={`glass ${s.dock}`} dep={occ} hover={false} label={tx('Ocazie')}>
           {tabs.map((t) => (
-            <button key={t.id} data-liq data-active={occ === t.id} aria-pressed={occ === t.id} onClick={() => pick(t.id, t.id === 'toate' ? 'toate' : fl)}>{tx(t.id === 'toate' ? 'Toate' : t.name)}</button>
+            <a key={t.id} href={href(shelfPath(t.id))} data-liq data-active={occ === t.id} aria-current={occ === t.id ? 'page' : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick(t.id, t.id === 'toate' ? 'toate' : fl) }}>{tx(t.id === 'toate' ? 'Toate' : t.name)}</a>
           ))}
         </Liquid>
         <label className={`glass ${s.sel}`}><span className="sr">{tx('Gust')}</span>
@@ -117,9 +138,11 @@ export function Catalog() {
         </div>
       )}
       <div ref={grid} className={`wrap ${s.grid}`}>
+        <h2 className="sr">{tx('Torturi de ales')}</h2>
         <Shelves cakes={list} cols={3} priority={3} flavour={fl === 'toate' ? undefined : fl} />
         <p className="sr" aria-live="polite">{tn(list.length, 'Un tort', '{n} torturi')}</p>
       </div>
+      <CategoryText occ={occ} />
     </div>
   )
 }

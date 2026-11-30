@@ -1,10 +1,11 @@
 'use client'
 import { site } from '@/config/site'
+import { label, paths } from '@/content/legaturi'
+import { occasions } from '@/data/torturi'
 import { dayName } from '@/i18n'
 import { useLang } from '@/i18n/client'
 import { ChatLinks, SocialLinks } from '@/components/ui/Chat'
 import { TLink } from './Glaze'
-import { nav } from './nav'
 import s from './footer.module.css'
 
 export function Footer() {
@@ -18,21 +19,25 @@ export function Footer() {
       <div className="wrap">
         <div className={s.cols}>
           <div>
-            <h2>{t('Atelier')}</h2>
+            <p className={s.titlu}>{t('Atelier')}</p>
             <p><a href={site.map} target="_blank" rel="noopener noreferrer">{t(site.address)}</a></p>
             <p><a href={`tel:${site.phoneRaw}`}>{site.phone}</a></p>
             <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
           </div>
           <nav aria-label={t('Subsol')}>
-            <h2>{t('Pagini')}</h2>
-            <ul>{nav.map((n) => <li key={n.href}><TLink href={n.href}>{t(n.label)}</TLink></li>)}</ul>
+            <p className={s.titlu}>{t('Torturi')}</p>
+            <ul>{([['torturi', '/torturi'], ...occasions.map((o) => [o.id, `/torturi/${o.path}`]), ['botez', paths.botez]] as [string, string][]).map(([id, href]) => <li key={id}><TLink href={href}>{id === 'torturi' ? t('Toate torturile') : id === 'botez' ? label(lang, 'botez') : t(occasions.find((o) => o.id === id)!.name)}</TLink></li>)}</ul>
+          </nav>
+          <nav aria-label={t('De știut')}>
+            <p className={s.titlu}>{t('De știut')}</p>
+            <ul>{(['preturi', 'gusturi', 'livrare', 'poza', 'cate-kg', 'mesaje', 'intrebari', 'contact'] as const).map((id) => <li key={id}><TLink href={paths[id]}>{label(lang, id)}</TLink></li>)}</ul>
           </nav>
           <div>
-            <h2>{t('Scrie-ne')}</h2>
+            <p className={s.titlu}>{t('Scrie-ne')}</p>
             <div className={s.chat}><ChatLinks /><SocialLinks /></div>
           </div>
           <div>
-            <h2>{t('Program')}</h2>
+            <p className={s.titlu}>{t('Program')}</p>
             <dl className={s.hours} data-same={same}>
               {same ? <div><dt>{t('În fiecare zi')}</dt><dd>{text(1)}</dd></div> : order.map((d) => <div key={d}><dt>{dayName(lang, d)}</dt><dd>{text(d)}</dd></div>)}
               <div><dt>{t('Comenzi pe site')}</dt><dd>{t('non-stop')}</dd></div>

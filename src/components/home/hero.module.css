@@ -1,5 +1,5 @@
 .hero { padding: 8px; }
-.frame { position: relative; height: calc(100svh - 16px); min-height: 640px; max-height: 1240px; border-radius: 26px; overflow: hidden; isolation: isolate; background: #b56f80; touch-action: pan-y; cursor: grab; user-select: none; }
+.frame { position: relative; container-type: size; --r: min(34.545cqh, 21cqw); --d: clamp(54px, calc(var(--r) * 0.31), 96px); --cx: calc(71.25cqw + var(--d) * 0.16); --cy: 50.25cqh; height: calc(100svh - 16px); min-height: 640px; max-height: 1240px; border-radius: 26px; overflow: hidden; isolation: isolate; background: #b56f80; touch-action: pan-y; cursor: grab; user-select: none; }
 .frame:active { cursor: grabbing; }
 .mood { position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity 1.2s var(--ease); }
 .mood[data-on='true'] { opacity: 1; }
@@ -15,8 +15,9 @@
 .layout { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .copy { position: absolute; left: max(calc(var(--gutter) + 18px), calc(50% - 722px)); top: 2%; bottom: 0; align-content: center; width: min(45%, 640px); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; color: #fff; }
 .copy a { pointer-events: auto; }
-.script { font-family: var(--font-script), cursive; font-size: clamp(2rem, 3vw, 3.1rem); line-height: 1.2; word-spacing: 0.1em; color: #fff6ee; text-shadow: 0 1px 14px rgba(96, 28, 52, 0.5); }
-.title { font-size: clamp(4.2rem, min(9vw, 17.5vh), 9.6rem); line-height: 0.92; letter-spacing: -0.012em; color: #fff; text-shadow: 0 2px 26px rgba(96, 28, 52, 0.42), 0 1px 3px rgba(96, 28, 52, 0.24); white-space: nowrap; margin: 0.08em 0 0.26em -0.04em; }
+.h1 { display: contents; }
+.script { display: block; font-weight: 400; letter-spacing: 0; text-wrap: nowrap; font-family: var(--font-script), cursive; font-size: clamp(2rem, 3vw, 3.1rem); line-height: 1.2; word-spacing: 0.1em; color: #fff6ee; text-shadow: 0 1px 14px rgba(96, 28, 52, 0.5); }
+.title { display: block; font-size: clamp(4.2rem, min(9vw, 17.5vh), 9.6rem); line-height: 0.92; letter-spacing: -0.012em; color: #fff; text-shadow: 0 2px 26px rgba(96, 28, 52, 0.42), 0 1px 3px rgba(96, 28, 52, 0.24); white-space: nowrap; margin: 0.08em 0 0.26em -0.04em; }
 .line { display: block; }
 .lit { display: inline-block; will-change: transform; }
 .lead { max-width: 39ch; font-size: var(--t-lead); line-height: 1.6; color: #33101b; text-wrap: pretty; }
@@ -41,7 +42,9 @@
 .ring circle { fill: none; stroke: rgba(255, 255, 255, 0.62); stroke-width: 1.2; stroke-dasharray: 1; }
 .ring .prog { stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-dashoffset: 1; }
 .stage { position: absolute; inset: 0; transform-origin: var(--cx) var(--cy); }
-.cake { --ground: 0; position: absolute; left: 0; top: 0; }
+/* înainte de script: primul tort e deja la locul și mărimea lui, restul apar când cercul e măsurat */
+.cake { --ground: 0; --h: min(calc(var(--r) * 1.78 * var(--sc)), calc(var(--r) * 1.27 / var(--ar))); position: absolute; left: 0; top: 0; height: var(--h); width: calc(var(--h) * var(--ar)); transform: translate(calc(var(--cx) + var(--r) * 0.1 - var(--h) * var(--ar) / 2), calc(var(--cy) + var(--r) * 0.95 - var(--h))); }
+.frame:not([data-gata]) :is(.cake:not(:first-child), .discPos, .burst) { visibility: hidden; }
 .cake img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; filter: drop-shadow(0 24px 22px rgba(74, 18, 38, 0.28)); }
 .cake .mirror { top: 99.2%; transform: scaleY(-1); opacity: calc(var(--ground) * 0.26); filter: blur(2px); -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 24%); mask-image: linear-gradient(0deg, #000 0%, transparent 24%); }
 .contact { position: absolute; left: 12%; right: 12%; bottom: -3%; height: 7.5%; border-radius: 50%; opacity: var(--ground); background: radial-gradient(closest-side, rgba(70, 14, 36, 0.55), transparent); }
@@ -83,6 +86,7 @@
   .pillPos { position: static; translate: none; align-self: center; margin-bottom: 12px; }
   .pill { min-height: 46px; padding: 0 14px 0 20px; font-size: 0.95rem; }
 }
+@media (max-width: 860px) and (orientation: portrait), (max-width: 620px) { .frame { --r: min(calc((100cqh - 300px - min(24.9vw, 150px)) * 0.47), calc((100cqw - 16px) * 0.42)); --cx: calc(50cqw + var(--d) * 0.16); --cy: calc(50cqh + min(12.45vw, 75px)); } .frame:not([data-gata]) :is(.ring, .hit) { visibility: hidden; } }
 @media (max-width: 350px) { .cta :global(.btn) { font-size: 0.86rem; padding: 0 4px; } .pill { font-size: 0.86rem; gap: 9px; padding: 0 10px 0 16px; } .pill em { padding-left: 9px; } }
 /* telefon întors pe lat */
 @media (max-height: 560px) and (orientation: landscape) and (min-width: 621px) {
@@ -94,6 +98,7 @@
   .cta { margin-top: 6px; gap: 8px; flex-wrap: nowrap; }
   .cta :global(.ic) { display: none; }
   .cta :global(.btn) { min-height: 48px; padding: 0 14px; font-size: 0.94rem; }
+  .frame { --r: min(28.67cqh, 20cqw); --cx: calc(71cqw + var(--d) * 0.16); --cy: 52.5cqh; }
   .orbit { left: 46%; right: 4%; top: 22%; bottom: 17%; }
   .pillPos { bottom: 10px; }
   .pill { min-height: 44px; font-size: 0.9rem; }
@@ -101,3 +106,4 @@
 }
 /* „Слой за слоем” e mai lung */
 @media (max-width: 860px) and (orientation: portrait), (max-width: 620px) { .title:lang(ru) { font-size: min(14vw, 9svh); } }
+@media (max-width: 620px) { :global(html:has(#nl-badge-frame)) .layout { padding-bottom: 152px; } }

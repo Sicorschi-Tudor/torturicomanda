@@ -35,7 +35,7 @@ Fără aceste două valori, formularul îi spune clientului să sune.
 | Traducerea rusă (cheia este textul românesc) | `src/i18n/ru.ts` |
 | Ce torturi apar în prima pagină | `heroSlugs` și `homeSlugs`, la finalul `src/data/torturi.ts` |
 
-**Tort nou:** pune poza decupată în `public/torturi/nume.webp`, adaugă un rând în `src/data/torturi.ts` (w și h sunt dimensiunile pozei), decorul lui în `costuri/decor-marimi.mjs`, traducerea în `src/i18n/ru.ts`, apoi rulează `npm run preturi`.
+**Tort nou** (apoi rulează și `npm run imagini`): pune poza decupată în `public/torturi/nume.webp`, adaugă un rând în `src/data/torturi.ts` (w și h sunt dimensiunile pozei), decorul lui în `costuri/decor-marimi.mjs`, traducerea în `src/i18n/ru.ts`, apoi rulează `npm run preturi`.
 
 ## Prețuri
 
@@ -52,6 +52,10 @@ Fiecare parte pleacă de la ce costă: ingrediente, decor, ambalaj, curent, gaz,
 | Adaosul, ora de muncă, energia, orele unui tort simplu | sus, în `costuri/calcul.mjs` |
 
 Apoi `npm run preturi`: rescrie `src/data/preturi.ts` (ce vede site-ul) și `costuri/RAPORT.md` (tot calculul).
+
+## SEO
+
+Ce are site-ul pentru căutare și pașii din afara lui (Google Business, domeniul, Search Console) sunt în `SEO.md`.
 
 ## Publicare
 

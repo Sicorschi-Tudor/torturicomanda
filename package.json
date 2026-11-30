@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "telegram:test": "node scripts/telegram-test.mjs",
     "texte": "node scripts/texte.mjs",
+    "imagini": "node --experimental-strip-types --no-warnings scripts/imagini.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "preturi": "node --experimental-strip-types --no-warnings costuri/calcul.mjs"
   },
   "dependencies": {

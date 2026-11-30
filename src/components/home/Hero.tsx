@@ -2,7 +2,7 @@
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cakeBySlug, heroSlugs } from '@/data/torturi'
-import { gsap, reduced, useGSAP } from '@/lib/gsap'
+import { gsap, reduced, useGSAP, late } from '@/lib/gsap'
 import { useLang } from '@/i18n/client'
 import { catalogFrom } from '@/lib/price'
 import { BtnLink } from '@/components/ui/Btn'
@@ -172,6 +172,7 @@ export function Hero() {
       f.style.setProperty('--cx', `${s.cx}px`)
       f.style.setProperty('--cy', `${s.cy}px`)
       f.style.setProperty('--d', `${s.D}px`)
+      f.dataset.gata = '1'
       draw()
     }
     m()
@@ -218,7 +219,9 @@ export function Hero() {
   useGSAP(() => {
     draw()
     if (reduced()) return
+    const seen = late()
     const letters = gsap.utils.toArray<HTMLElement>(`.${s.lit}`)
+    if (!seen) {
     gsap.set(letters, { yPercent: 112 })
     gsap.set('[data-up]', { y: 34, opacity: 0 })
     gsap.set('[data-rail]', { scaleY: 0 })
@@ -228,7 +231,9 @@ export function Hero() {
     gsap.set('[data-in]', { opacity: 0, scale: 0.4 })
     gsap.set('[data-ui]', { opacity: 0, y: 40 })
     gsap.set('[data-fallen]', { opacity: 0, y: -90, rotate: 60 })
+    } else gsap.set('[data-ring]', { strokeDashoffset: 0 })
     const off = onRevealed(() => {
+      if (seen) { gsap.delayedCall(1, arm); return }
       gsap.timeline({ delay: 0.1 })
         .to(letters, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.05 }, 0)
         .to('[data-up]', { y: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.12 }, 0.3)
@@ -289,22 +294,24 @@ export function Hero() {
 
         {petals.map((p, i) => (
           <div key={i} data-par={p.d} className={s.petal} data-far={p.d < 0} data-near={p.d > 100 && p.x > 50} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `max(${p.size}vw, ${p.size * 7}px)`, filter: p.b ? `blur(${p.b}px)` : undefined }} aria-hidden="true">
-            <div data-lift><div data-in><div data-swirl><div data-drift><Image src={`/accente/${p.src}.webp`} alt="" width={p.w} height={p.h} style={{ transform: `rotate(${p.r}deg)` }} /></div></div></div></div>
+            <div data-lift><div data-in><div data-swirl><div data-drift><Image src={`/accente/${p.src}.webp`} alt="" width={p.w} height={p.h} sizes="140px" style={{ transform: `rotate(${p.r}deg)` }} /></div></div></div></div>
           </div>
         ))}
         {fallen.map((p, i) => (
-          <div key={i} className={s.fallen} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `max(${p.size}vw, ${p.size * 8}px)` }} aria-hidden="true"><div data-fallen><Image src={`/accente/${p.src}.webp`} alt="" width={360} height={160} style={{ transform: `rotate(${p.r}deg)` }} /></div></div>
+          <div key={i} className={s.fallen} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `max(${p.size}vw, ${p.size * 8}px)` }} aria-hidden="true"><div data-fallen><Image src={`/accente/${p.src}.webp`} alt="" width={360} height={160} sizes="140px" style={{ transform: `rotate(${p.r}deg)` }} /></div></div>
         ))}
 
         <div className={s.layout}>
           <div className={s.copy}>
-            <p data-up className={s.script}>{t('Gust adevărat, făcut pentru ziua ta')}</p>
-            <h1 className={s.title} aria-label={`${t('Strat')} ${t('cu strat')}`}>
-              {[t('Strat'), t('cu strat')].map((line, k) => (
-                <span key={k} aria-hidden="true">{k > 0 && ' '}<span className={s.line}>
-                  {line.split('').map((ch, i) => <span key={i} className="cuv"><span className={s.lit}>{ch === ' ' ? '\u00a0' : ch}</span></span>)}
-                </span></span>
-              ))}
+            <h1 className={s.h1} aria-label={`${t('Torturi la comandă în Chișinău')}. ${t('Strat')} ${t('cu strat')}`}>
+              <span data-up className={s.script}>{t('Torturi la comandă în Chișinău')}</span>{' '}
+              <span className={s.title}>
+                {[t('Strat'), t('cu strat')].map((line, k) => (
+                  <span key={k}>{k > 0 && ' '}<span className={s.line}>
+                    {line.split('').map((ch, i) => <span key={i} className="cuv"><span className={s.lit}>{ch === ' ' ? '\u00a0' : ch}</span></span>)}
+                  </span></span>
+                ))}
+              </span>
             </h1>
             <p data-up className={s.lead}>{t('Alegi tortul, gustul și greutatea, vezi prețul pe loc și lași precomanda în două minute, fără cont.')}</p>
             <div data-up className={s.cta}>
@@ -331,7 +338,7 @@ export function Hero() {
 
         <div className={s.turn}>
           <div className={s.burst} aria-hidden="true">
-            {Array.from({ length: 10 }, (_, i) => <span key={i} data-burst><Image src={`/accente/petala-${(i % 5) + 1}.webp`} alt="" width={120} height={100} /></span>)}
+            {Array.from({ length: 10 }, (_, i) => <span key={i} data-burst><Image src={`/accente/petala-${(i % 5) + 1}.webp`} alt="" width={120} height={100} sizes="60px" loading="lazy" /></span>)}
           </div>
           <div role="group" aria-label={t('Alege tortul')}>
             {list.map((c, i) => (
@@ -341,10 +348,10 @@ export function Hero() {
           </div>
           <div className={s.stage}>
             {list.map((c, i) => (
-              <div key={c.slug} ref={(el) => { els.current[i] = el }} className={s.cake}>
+              <div key={c.slug} ref={(el) => { els.current[i] = el }} className={s.cake} style={{ '--ar': c.w / c.h, '--sc': c.scale } as React.CSSProperties}>
                 <span className={s.contact} />
-                <Image className={s.mirror} src={c.image} alt="" width={c.w} height={c.h} sizes="(max-width: 760px) 70vw, 36vw" draggable={false} />
-                <Image src={c.image} alt={i === on ? t(c.alt) : ''} width={c.w} height={c.h} priority={i === 0} loading={i === 0 ? undefined : 'eager'} sizes="(max-width: 760px) 70vw, 36vw" draggable={false} />
+                <Image className={s.mirror} src={c.image} alt="" width={c.w} height={c.h} loading="lazy" sizes="(max-width: 760px) 70vw, 36vw" draggable={false} />
+                <Image src={c.image} alt={i === on ? t(c.alt) : ''} width={c.w} height={c.h} priority={i === 0} loading={i === 0 ? undefined : 'eager'} fetchPriority={i === 0 ? 'high' : 'low'} sizes="(max-width: 760px) 70vw, 36vw" draggable={false} />
               </div>
             ))}
           </div>

@@ -15,6 +15,8 @@
 > **Revizia 8.** Telefon, Viber, WhatsApp și Telegram, adresa și programul reale. Orice tort se poate comanda cu oricare din cele 7 gusturi, de la 500 g la 4 kg (inimile și formele speciale până la 3 kg); prețul = tort simplu + decor, iar textul e gratuit. Vitrina arată prețurile la 500 g. Buton „Înapoi la vitrină”, care întoarce clientul exact unde era. Pozele comenzii vin pe Telegram una câte una, întregi.
 >
 > **Revizia 9.** Fișa după poză e mai simplă: clientul încarcă poza, alege greutatea și gustul, scrie textul de pe tort și ce mai e de știut, apoi datele de contact, ziua, livrarea și mențiunile. Nu se mai apasă pe poză. Pe Telegram vine poza neatinsă și toate detaliile. Varianta cu puncte, note și culori e în `arhiva-cod/poza-cu-puncte`. Vitrina se poate ordona după preț, crescător sau descrescător. Emailul și rețelele reale sunt pe site.
+>
+> **Revizia 10.** SEO și AEO: adrese proprii pentru categorii și gusturi, pagini de prețuri, livrare, tort după poză, câte kg, mesaje, întrebări și contact, în română și rusă; date structurate, hartă, imagini pentru linkuri; prima pagină se vede imediat, fără sărituri. Pașii din afara site-ului sunt în `SEO.md`.
 
 Numele este **ChocoTort** (planul de mai jos a fost scris când numele de lucru era Bezea).
 Numele, telefonul, adresa, programul și rețelele stau într-un singur fișier, `src/config/site.ts`, și se schimbă în două minute.
