@@ -12,7 +12,8 @@ Pe Google nimeni nu poate garanta locul 1. Site-ul e pregătit cât se poate; de
    - După fiecare comandă, trimite clientului linkul de recenzie. Doar recenzii adevărate; cele cumpărate sau inventate se pedepsesc.
 2. **Domeniul torturicomanda.md.** Cu cât mai devreme, cu atât mai bine: o adresă .md e semnal de Moldova, iar ce se adună pe adresa Netlify trebuie apoi mutat. După cumpărare:
    - îl adaugi în Netlify la Domain management, ca domeniu principal;
-   - schimbi `LIVE` în `src/config/site.ts` în `'https://torturicomanda.md'` și publici. Restul (adrese, hartă, date pentru Google, redirecționarea adresei vechi) se schimbă singur;
+   - schimbi `LIVE` în `src/config/site.ts` în `'https://torturicomanda.md'` și publici. Adresele, harta și datele pentru Google se schimbă singure;
+   - redirecționarea adresei vechi: paginile vin din memoria Netlify înainte de regulile site-ului, deci adaugi și un fișier `netlify.toml` cu regula `from = "https://torturicomanda.netlify.app/*"`, `to = "https://torturicomanda.md/:splat"`, `status = 301`, `force = true`, apoi verifici că o pagină veche ajunge la cea nouă;
    - în Search Console adaugi domeniul și folosești „Change of address”.
 3. **Google Search Console**: https://search.google.com/search-console → adaugi adresa, copiezi codul din meta tag în Netlify, la Environment variables, ca `GOOGLE_SITE_VERIFICATION`, republici, apoi trimiți harta `sitemap.xml` și ceri indexarea pentru: prima pagină, /torturi, /preturi, /torturi/bento, /livrare.
 4. **Bing Webmaster Tools** (îl folosește și ChatGPT): https://www.bing.com/webmasters → „Import from Search Console”. Cod, dacă îl cere: `BING_VERIFICATION`. Apoi Bing Places.

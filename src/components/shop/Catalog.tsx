@@ -54,7 +54,16 @@ export function Catalog() {
   const pts = useRef<Pt[]>(cuts[cur.cut].map((p) => [...p] as Pt))
 
   // legăturile din pagină („Torturi cu acest gust”) schimbă și filtrele
-  const read = useCallback((q: URLSearchParams) => { setFl(flOf(q.get('gust'))); setSort(sortOf(q.get('pret'))) }, [])
+  const read = useCallback((q: URLSearchParams) => {
+    setFl(flOf(q.get('gust')))
+    setSort(sortOf(q.get('pret')))
+    // legăturile de dinainte aveau categoria în ?ocazie=; Netlify dă pagina din memorie, deci redirecționarea nu ajunge mereu
+    const old = occasions.find((o) => o.id === q.get('ocazie'))
+    if (!old) return
+    q.delete('ocazie')
+    moveShelf(href(shelfPath(old.id)))
+    history.replaceState(null, '', href(shelfPath(old.id)) + (q.size ? `?${q}` : ''))
+  }, [href])
   const top = occ === 'toate' ? head(lang, 'torturi') : { ...category(lang, occ), lead: tx(cur.line) }
   const pick = (o: Pick, g: string, so = sort) => {
     setFl(g)
