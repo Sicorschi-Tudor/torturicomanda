@@ -40,7 +40,7 @@ export const site = {
   social: [
     { label: 'Instagram', href: 'https://www.instagram.com/chocotort.md/' },
     { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596677717837' },
-    { label: 'TikTok', href: 'https://www.tiktok.com/@chocotort.md' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@chocotort.chisinau' },
   ],
 
   /** Programul atelierului. Comenzile pe site se primesc la orice oră, în orice zi.
