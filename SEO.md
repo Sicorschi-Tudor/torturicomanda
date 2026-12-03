@@ -10,11 +10,9 @@ Pe Google nimeni nu poate garanta locul 1. Site-ul e pregătit cât se poate; de
    - Telefon +373 67 117 948, program zilnic 09–21, link spre site, pozele tale reale.
    - Verificarea se face de obicei cu un video de cel puțin 30 de secunde: intrarea, plăcuța, bucătăria.
    - După fiecare comandă, trimite clientului linkul de recenzie. Doar recenzii adevărate; cele cumpărate sau inventate se pedepsesc.
-2. **Domeniul torturicomanda.md.** Cu cât mai devreme, cu atât mai bine: o adresă .md e semnal de Moldova, iar ce se adună pe adresa Netlify trebuie apoi mutat. După cumpărare:
-   - îl adaugi în Netlify la Domain management, ca domeniu principal;
-   - schimbi `LIVE` în `src/config/site.ts` în `'https://torturicomanda.md'` și publici. Adresele, harta și datele pentru Google se schimbă singure;
-   - redirecționarea adresei vechi: paginile vin din memoria Netlify înainte de regulile site-ului, deci adaugi și un fișier `netlify.toml` cu regula `from = "https://torturicomanda.netlify.app/*"`, `to = "https://torturicomanda.md/:splat"`, `status = 301`, `force = true`, apoi verifici că o pagină veche ajunge la cea nouă;
-   - în Search Console adaugi domeniul și folosești „Change of address”.
+2. **Domeniul chocotort.md** e cumpărat (IPHOST, se reînnoiește singur pe 3 decembrie) și legat de Netlify prin nameserverele Netlify (`dns1`–`dns4.p01.nsone.net`). Site-ul e pe `https://chocotort.md`, `www` trimite spre el, iar adresa veche `torturicomanda.netlify.app` trimite fiecare pagină spre cea nouă (regula din `netlify.toml`). Ce mai rămâne:
+   - în Search Console adaugi `chocotort.md` (ca „Domain”, cu înregistrarea TXT pusă în Netlify la DNS), apoi la vechea adresă folosești „Change of address” spre cea nouă, dacă Google o oferă pentru adrese netlify.app; dacă nu, ajunge redirecționarea;
+   - în profilurile de Instagram, Facebook, TikTok și Google Business schimbi linkul pe `https://chocotort.md`.
 3. **Google Search Console**: https://search.google.com/search-console → adaugi adresa, copiezi codul din meta tag în Netlify, la Environment variables, ca `GOOGLE_SITE_VERIFICATION`, republici, apoi trimiți harta `sitemap.xml` și ceri indexarea pentru: prima pagină, /torturi, /preturi, /torturi/bento, /livrare.
 4. **Bing Webmaster Tools** (îl folosește și ChatGPT): https://www.bing.com/webmasters → „Import from Search Console”. Cod, dacă îl cere: `BING_VERIFICATION`. Apoi Bing Places.
 5. **Apple Business** (Maps, Siri): https://business.apple.com. **OpenStreetMap**: un punct „pastry” la bd. Dacia 60/12; de acolo iau date map.md și alte aplicații.

@@ -1,0 +1,7 @@
+# Adresa veche de pe Netlify trimite fiecare pagină spre domeniul nou.
+# Regula stă aici, nu doar în next.config.ts, fiindcă Netlify dă paginile din memorie înainte de regulile site-ului.
+[[redirects]]
+  from = "https://torturicomanda.netlify.app/*"
+  to = "https://chocotort.md/:splat"
+  status = 301
+  force = true
