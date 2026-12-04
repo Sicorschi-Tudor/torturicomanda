@@ -6,7 +6,7 @@ import { withBrand } from '@/views/meta'
 import { cakeBySlug, cakes, occasions, type Occasion } from '@/data/torturi'
 import { flavours } from '@/data/gusturi'
 import { useBarePath, useLang } from '@/i18n/client'
-import { gsap, late, reduced, useGSAP } from '@/lib/gsap'
+import { gsap, reduced, useGSAP } from '@/lib/gsap'
 import { catalogFrom, catalogPrice } from '@/lib/price'
 import { moveShelf, shelfOccasion, shelfPath } from '@/lib/vitrina'
 import { cuts, roundPoly, type Pt } from '@/lib/wedge'
@@ -97,8 +97,8 @@ export function Catalog() {
     const draw = () => path.current?.setAttribute('d', roundPoly(pts.current, 24))
     if (reduced()) { pts.current = target.map((p) => [...p] as Pt); draw(); return }
     pts.current.forEach((p, i) => gsap.to(p, { 0: target[i][0], 1: target[i][1], duration: 0.95, ease: 'expo.out', overwrite: true, onUpdate: draw }))
-    if (first.current && late()) { first.current = false; return }
-    first.current = false
+    // la prima deschidere tortul de sus nu se ascunde: e imaginea principală a paginii
+    if (first.current) { first.current = false; return }
     gsap.fromTo('[data-cur=true]', { y: 60, scale: 0.84, rotate: 5, opacity: 0 }, { y: 0, scale: 1, rotate: 0, opacity: 1, duration: 1, ease: 'expo.out' })
   }, { scope: root, dependencies: [occ] })
 

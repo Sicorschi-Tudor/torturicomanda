@@ -18,9 +18,8 @@ const config: NextConfig = {
     return [...moved, ...cats, { source: '/creeaza', destination: '/tort-dupa-poza', permanent: true }]
   },
   async headers() {
-    const month = [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }]
+    // cache-ul pozelor e în netlify.toml: pe Netlify fișierele din public/ nu trec prin regulile de aici
     return [
-      ...['/foto/:f*', '/share/:f*', '/accente/:f*', '/torturi/:f(.*\\.webp)'].map((source) => ({ source, headers: month })),
       {
         source: '/(.*)',
         headers: [

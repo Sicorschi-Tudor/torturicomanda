@@ -2,9 +2,9 @@ import { site } from '@/config/site'
 import { flavours } from '@/data/gusturi'
 import { WEIGHTS } from '@/data/greutati'
 import { decor } from '@/data/preturi'
-import { cakeBySlug, cakes, type Occasion } from '@/data/torturi'
-import { kg, lei, portions, tr, type Lang } from '@/i18n'
-import { catalogFrom, catalogPrice, plain } from '@/lib/price'
+import { cakeBySlug, cakes, type Cake, type Occasion } from '@/data/torturi'
+import { PORTION_G, kg, lei, portions, ruForm, tr, type Lang } from '@/i18n'
+import { cakeLead, catalogFrom, catalogPrice, plain } from '@/lib/price'
 
 /** Textele paginilor stau aici, în ambele limbi; cifrele vin din tabelul de prețuri, deci nu pot rămâne în urmă. */
 export const pick = <T,>(lang: Lang, ro: T, ru: T): T => (lang === 'ru' ? ru : ro)
@@ -21,6 +21,32 @@ export const cakeName = (lang: Lang, slug: string) => pick(lang, `„${tr(lang, 
 export const cate = (n: number, s: string) => (n % 100 >= 1 && n % 100 <= 19 ? `${n} ${s}` : `${n} de ${s}`)
 /** 1000 → „1 000”, ca în restul site-ului */
 export const num = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+/** rusă, după cifră: formele pentru 1, 2–4 și 5+ („1 начинка”, „2 начинки”, „7 начинок”) */
+export const ruN = (n: number, f: [string, string, string]) => `${n} ${f[ruForm(n)]}`
+/** „2 zile” / „2 дня” */
+export const zile = (lang: Lang, n: number) => pick(lang, n === 1 ? '1 zi' : cate(n, 'zile'), ruN(n, ['день', 'дня', 'дней']))
+/** „2–5 zile” / „2–5 дней”; o singură cifră dacă cele două sunt egale */
+export const zileRange = (lang: Lang, a: number, b: number) => (a === b ? zile(lang, a) : `${a}–${zile(lang, b)}`)
+
+/** cea mai mică și cea mai mare greutate la care se face un tort */
+export const MIN_W = WEIGHTS[0]
+export const MAX_W = WEIGHTS[WEIGHTS.length - 1]
+/** pasul dintre greutăți */
+export const STEP_W = WEIGHTS[1] - WEIGHTS[0]
+/** „de la 500 g la 4 kg” / „от 500 г до 4 кг” */
+export const range = (lang: Lang, lo = MIN_W, hi = MAX_W) => pick(lang, `de la ${kg(lang, lo)} la ${kg(lang, hi)}`, `от ${kg(lang, lo)} до ${kg(lang, hi)}`)
+/** cea mai mare greutate la care se face măcar unul dintre torturi */
+export const topKg = (list: Cake[]) => Math.max(...list.map((c) => c.weights[c.weights.length - 1]))
+/** cu câte zile înainte: cel mai repede (doar după model) și cel mai târziu (după model și greutate) */
+export const leadMin = (list: Cake[]) => Math.min(...list.map((c) => c.leadDays))
+export const leadMax = (list: Cake[]) => Math.max(...list.flatMap((c) => c.weights.map((w) => cakeLead(c.slug, w))))
+export const LEAD_MIN = leadMin(cakes)
+export const LEAD_MAX = leadMax(cakes)
+/** modelele care nu se fac până la greutatea cea mai mare */
+export const SMALL = cakes.filter((c) => c.maxKg)
+/** torturile în formă de inimă; cele tăiate ca diamantul se fac din două bucăți de la o greutate */
+export const hearts = ['doar-tu', 'inima-rubin', 'inima-catifea']
+export const hearts2 = cakes.filter((c) => c.twoFrom)
 
 /** „2 kg” rămâne pe același rând; doar pe ecran, nu și în datele pentru Google */
 export const nb = (s: string) => s.replace(/(\d) (?=(kg|g|lei|кг|г|леев|лея|лей)(?![a-zа-яăâîșț])|\d{3}(?!\d))/g, '$1\u00a0')
@@ -48,16 +74,24 @@ export const withDecorFrom = Math.min(...cakes.filter((c) => c.decor).map((c) =>
 export const cheapest = Math.min(...cakes.map((c) => catalogFrom(c.slug)))
 export const priciest = Math.max(...cakes.map((c) => Math.max(...c.flavours.map((f) => catalogPrice(c.slug, c.weights[c.weights.length - 1], f)))))
 /** greutatea potrivită pentru atâția oameni, din treptele la care se face tortul; null = peste cea mai mare */
-export const weightFor = (people: number, grams = 140) => WEIGHTS.find((w) => Math.round((w * 1000) / grams) >= people) ?? null
+export const weightFor = (people: number, grams = PORTION_G) => WEIGHTS.find((w) => Math.round((w * 1000) / grams) >= people) ?? null
+
+/** Textele spun „zilnic” / „ежедневно” și dau o singură oră; dacă programul diferă de la o zi la alta, build-ul se oprește. */
+if ([0, 1, 2, 3, 4, 5, 6].some((d) => !site.hours[d] || site.hours[d]!.join() !== site.hours[1]?.join()))
+  throw new Error('programul nu mai e zilnic: actualizează textele cu zilnic/ежедневно din faq.ts, pagini.ts, views/pagini.tsx, Contact.tsx, llms.txt')
 
 export const L = (lang: Lang) => ({
   lei: (n: number) => lei(lang, n),
   kg: (n: number) => kg(lang, n),
   /** „21 de porții” */
   portions: (w: number) => portions(w),
+  /** porția: „140 g” */
+  portion: `${PORTION_G} ${pick(lang, 'g', 'г')}`,
   city: lei(lang, site.delivery.chisinau),
   suburb: lei(lang, site.delivery.suburbii),
   free: lei(lang, site.delivery.freeFrom),
   hours: site.hours[1]!.join('–'),
 })
 export const baptism = ['ursulet-nor', 'iepuras-nor', 'sfantul-botez']
+/** cu câte zile înainte se comandă un tort de botez */
+export const baptismLead = Math.max(...baptism.map((s) => cakeBySlug[s].leadDays))

@@ -13,7 +13,8 @@ export const withBrand = (t: string) => (t.length + site.name.length + 3 <= 68 ?
 /** Titlu, descriere, legături între limbi și imaginea care apare când trimiți linkul. */
 export function pageMeta(lang: Lang, path: string, h: { title: string; desc: string }, share?: string, alt?: string): Metadata {
   return {
-    title: { absolute: withBrand(h.title) },
+    // pe prima pagină numele rămâne mereu, oricât de lung ar ieși titlul
+    title: { absolute: path === '/' ? `${h.title} | ${site.name}` : withBrand(h.title) },
     description: h.desc,
     alternates: alternates(lang, path),
     openGraph: {

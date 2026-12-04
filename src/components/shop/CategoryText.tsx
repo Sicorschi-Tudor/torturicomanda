@@ -1,7 +1,7 @@
 'use client'
 import type { Occasion } from '@/data/torturi'
 import { answer, faqBy } from '@/content/faq'
-import { L, pick, plainMin } from '@/content/facts'
+import { L, MAX_W, MIN_W, pick, plainMin } from '@/content/facts'
 import { category, head, label, paths, type PageId } from '@/content/pagini'
 import { useLang } from '@/i18n/client'
 import { Faq, Links, Paras, Sec } from '@/components/pagini/Pagina'
@@ -13,8 +13,8 @@ export function CategoryText({ occ }: { occ: Occasion | 'toate' }) {
   const x = L(lang)
   const c = occ === 'toate' ? null : category(lang, occ)
   const intro = c?.intro ?? pick(lang,
-    ['Toate torturile se fac la comandă, în atelierul nostru din Botanica, Chișinău. Prețul de pe card e la 500 g, cu gustul cel mai ieftin și cu decorul din poză; în pagina tortului alegi gustul, greutatea până la 4 kg și textul, iar prețul se schimbă pe loc.', `Un tort simplu, doar cu text, pornește de la ${x.lei(plainMin(0.5))} la 500 g, ${x.lei(plainMin(1))} la 1 kg și ${x.lei(plainMin(2))} la 2 kg. Livrăm în Chișinău cu ${x.city} și în suburbii cu ${x.suburb}, gratuit de la ${x.free}, sau ridici tortul din atelier.`],
-    ['Все торты делаем на заказ, в нашей мастерской на Ботанике, Кишинёв. Цена на карточке указана за 500 г, с самой недорогой начинкой и декором как на фото; на странице торта вы выбираете начинку, вес до 4 кг и надпись, и цена меняется сразу.', `Простой торт, только с надписью, стоит от ${x.lei(plainMin(0.5))} за 500 г, ${x.lei(plainMin(1))} за 1 кг и ${x.lei(plainMin(2))} за 2 кг. Доставка по Кишинёву ${x.city}, в пригороды ${x.suburb}, от ${x.free} бесплатно, или самовывоз из мастерской.`])
+    [`Toate torturile se fac la comandă, în atelierul nostru din Botanica, Chișinău. Prețul de pe card e la ${x.kg(MIN_W)}, cu gustul cel mai ieftin și cu decorul din poză; în pagina tortului alegi gustul, greutatea până la ${x.kg(MAX_W)} și textul, iar prețul se schimbă pe loc.`, `Un tort simplu, doar cu text, pornește de la ${x.lei(plainMin(0.5))} la 500 g, ${x.lei(plainMin(1))} la 1 kg și ${x.lei(plainMin(2))} la 2 kg. Livrăm în Chișinău cu ${x.city} și în suburbii cu ${x.suburb}, gratuit de la ${x.free}, sau ridici tortul din atelier.`],
+    [`Все торты делаем на заказ, в нашей мастерской на Ботанике, Кишинёв. Цена на карточке указана за ${x.kg(MIN_W)}, с самой недорогой начинкой и декором как на фото; на странице торта вы выбираете начинку, вес до ${x.kg(MAX_W)} и надпись, и цена меняется сразу.`, `Простой торт, только с надписью, стоит от ${x.lei(plainMin(0.5))} за 500 г, ${x.lei(plainMin(1))} за 1 кг и ${x.lei(plainMin(2))} за 2 кг. Доставка по Кишинёву ${x.city}, в пригороды ${x.suburb}, от ${x.free} бесплатно, или самовывоз из мастерской.`])
   const ids: PageId[] = occ === 'copii' ? ['botez', 'poza', 'cate-kg', 'gusturi'] : occ === 'bento' ? ['mesaje', 'gusturi', 'livrare', 'preturi'] : ['preturi', 'gusturi', 'cate-kg', 'livrare']
   const items = faqBy(c?.faq ?? all).map((q) => answer(lang, q))
   return (

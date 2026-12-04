@@ -5,3 +5,19 @@
   to = "https://chocotort.md/:splat"
   status = 301
   force = true
+
+# Pozele din public/ le dă direct Netlify, deci regulile de cache din next.config.ts nu ajung la ele.
+# 7 zile, nu mai mult: numele fișierelor nu se schimbă când înlocuiești o poză.
+# Nu și pentru /torturi/*: acolo sunt și paginile torturilor, care trebuie să rămână proaspete.
+[[headers]]
+  for = "/accente/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+[[headers]]
+  for = "/foto/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+[[headers]]
+  for = "/share/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"

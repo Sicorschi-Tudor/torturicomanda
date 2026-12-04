@@ -52,8 +52,9 @@ export const longDate = (lang: Lang, iso: string) => {
 const group = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 export const lei = (lang: Lang, n: number) => `${group(n)} ${lang === 'ru' ? ['лей', 'лея', 'леев'][ruForm(n)] : 'lei'}`
 export const kg = (lang: Lang, n: number) => (n < 1 ? `${n * 1000} ${lang === 'ru' ? 'г' : 'g'}` : `${String(n).replace('.', ',')} ${lang === 'ru' ? 'кг' : 'kg'}`)
-/** ~140 g la o porție */
-export const portions = (kgs: number) => Math.round(kgs / 0.14)
+/** cât tort socotim de persoană, în grame; din el ies porțiile și greutatea potrivită pentru invitați */
+export const PORTION_G = 140
+export const portions = (kgs: number) => Math.round((kgs * 1000) / PORTION_G)
 export const portionsText = (lang: Lang, kgs: number) => {
   const n = portions(kgs)
   return lang === 'ru' ? `${n} ${['порция', 'порции', 'порций'][ruForm(n)]}` : `${n} ${n >= 20 ? 'de porții' : 'porții'}`

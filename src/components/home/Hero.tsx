@@ -74,6 +74,8 @@ export function Hero() {
   const prog = useRef<gsap.core.Tween | null>(null)
   const [on, setOn] = useState(0)
   const [shown, setShown] = useState(0)
+  /** celelalte torturi se încarcă mari abia după ce s-a încărcat pagina, ca să nu întârzie primul */
+  const [full, setFull] = useState(false)
   const { go } = useGlaze()
 
   const draw = useCallback(() => {
@@ -149,6 +151,13 @@ export function Hero() {
     else to(st.current.target + 1)
   }
   useEffect(() => () => { prog.current?.kill(); tw.current?.kill() }, [])
+  useEffect(() => {
+    let t = 0
+    const go = () => { t = window.setTimeout(() => setFull(true), 300) }
+    if (document.readyState === 'complete') go()
+    else window.addEventListener('load', go, { once: true })
+    return () => { window.removeEventListener('load', go); clearTimeout(t) }
+  }, [])
 
   useEffect(() => {
     const m = () => {
@@ -226,7 +235,7 @@ export function Hero() {
     gsap.set('[data-up]', { y: 34, opacity: 0 })
     gsap.set('[data-rail]', { scaleY: 0 })
     gsap.set('[data-ring]', { strokeDashoffset: 1 })
-    gsap.set(`.${s.stage}`, { x: 90, y: 60, scale: 0.8, rotate: 10, opacity: 0, filter: 'blur(18px)' })
+    gsap.set(`.${s.stage}`, { x: 90, y: 60, scale: 0.8, rotate: 10 })
     gsap.set('[data-orb]', { scale: 0, rotate: -60 })
     gsap.set('[data-in]', { opacity: 0, scale: 0.4 })
     gsap.set('[data-ui]', { opacity: 0, y: 40 })
@@ -239,7 +248,7 @@ export function Hero() {
         .to('[data-up]', { y: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.12 }, 0.3)
         .to('[data-rail]', { scaleY: 1, duration: 1.1, ease: 'expo.inOut' }, 0.2)
         .to('[data-ring]', { strokeDashoffset: 0, autoRound: false, duration: 1.5, ease: 'power3.inOut' }, 0.1)
-        .to(`.${s.stage}`, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, filter: 'blur(0px)', duration: 1.5, ease: 'expo.out', clearProps: 'filter,transform' }, 0.25)
+        .to(`.${s.stage}`, { x: 0, y: 0, scale: 1, rotate: 0, duration: 1.5, ease: 'expo.out', clearProps: 'transform' }, 0.25)
         .to('[data-orb]', { scale: 1, rotate: 0, duration: 0.9, ease: 'back.out(1.7)', stagger: 0.1 }, 0.75)
         .to('[data-in]', { opacity: 1, scale: 1, duration: 1.3, ease: 'power3.out', stagger: 0.06 }, 0.5)
         .to('[data-fallen]', { opacity: 1, y: 0, rotate: 0, duration: 1.2, ease: 'power2.in', stagger: 0.09 }, 0.5)
@@ -350,8 +359,8 @@ export function Hero() {
             {list.map((c, i) => (
               <div key={c.slug} ref={(el) => { els.current[i] = el }} className={s.cake} style={{ '--ar': c.w / c.h, '--sc': c.scale } as React.CSSProperties}>
                 <span className={s.contact} />
-                <Image className={s.mirror} src={c.image} alt="" width={c.w} height={c.h} loading="lazy" sizes="(max-width: 760px) 70vw, 36vw" draggable={false} />
-                <Image src={c.image} alt={i === on ? t(c.alt) : ''} width={c.w} height={c.h} priority={i === 0} loading={i === 0 ? undefined : 'eager'} fetchPriority={i === 0 ? 'high' : 'low'} sizes="(max-width: 760px) 70vw, 36vw" draggable={false} />
+                <Image className={s.mirror} src={c.image} alt="" width={c.w} height={c.h} loading="lazy" sizes={i === 0 || full ? '(max-width: 760px) 70vw, 36vw' : '96px'} draggable={false} />
+                <Image src={c.image} alt={i === on ? t(c.alt) : ''} width={c.w} height={c.h} priority={i === 0} loading={i === 0 ? undefined : 'eager'} fetchPriority={i === 0 ? 'high' : 'low'} sizes={i === 0 || full ? '(max-width: 760px) 70vw, 36vw' : '96px'} draggable={false} />
               </div>
             ))}
           </div>

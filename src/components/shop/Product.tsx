@@ -7,6 +7,7 @@ import { portions } from '@/i18n'
 import { site } from '@/config/site'
 import { useLang } from '@/i18n/client'
 import { minDate } from '@/lib/dates'
+import { MAX_CAKE_TEXT } from '@/data/cerere'
 import { cakeLead, catalogParts, catalogPrice } from '@/lib/price'
 import { askShelf, shelfHref } from '@/lib/vitrina'
 import { flyToCart } from '@/lib/fly'
@@ -69,7 +70,7 @@ export function Product({ slug }: { slug: string }) {
     if (!seen) {
     gsap.set('[data-l]', { yPercent: 115 })
     gsap.set('[data-shape]', { clipPath: 'inset(100% 0 0 0)' })
-    gsap.set('[data-drop]', { y: 120, opacity: 0, scale: 0.84, rotate: 4 })
+    gsap.set('[data-drop]', { y: 120, scale: 0.84, rotate: 4 })
     gsap.set('[data-row]', { y: 34, opacity: 0 })
     gsap.set('[data-seal]', { scale: 0, rotate: -120 })
     }
@@ -77,7 +78,7 @@ export function Product({ slug }: { slug: string }) {
       if (seen) return
       gsap.timeline({ delay: 0.05 })
         .to('[data-shape]', { clipPath: 'inset(0% 0 0 0)', duration: 1.2, ease: 'expo.out' })
-        .to('[data-drop]', { y: 0, opacity: 1, scale: 1, rotate: 0, duration: 1.3, ease: 'expo.out' }, 0.15)
+        .to('[data-drop]', { y: 0, scale: 1, rotate: 0, duration: 1.3, ease: 'expo.out' }, 0.15)
         .to('[data-l]', { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06 }, 0.15)
         .to('[data-row]', { y: 0, opacity: 1, duration: 0.9, stagger: 0.06, ease: 'expo.out', clearProps: 'transform' }, 0.35)
         .to('[data-seal]', { scale: 1, rotate: 0, duration: 1.1, ease: 'back.out(1.5)' }, 0.75)
@@ -184,7 +185,7 @@ export function Product({ slug }: { slug: string }) {
             {c.canWrite && (
               <div data-row className={`camp ${s.msg}`}>
                 <label htmlFor="msg">{t('Text pe tort')} <span>{t('(opțional)')}</span></label>
-                <input id="msg" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={40} placeholder={t('La mulți ani, Ana!')} autoComplete="off" />
+                <input id="msg" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={MAX_CAKE_TEXT} placeholder={t('La mulți ani, Ana!')} autoComplete="off" />
                 <small aria-hidden="true">{msg.length}/40</small>
               </div>
             )}

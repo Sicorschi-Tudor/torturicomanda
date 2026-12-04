@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cakeBySlug, cakes, occasions } from '@/data/torturi'
 import { kg, lei, tr, type Lang } from '@/i18n'
-import { pick } from '@/content/facts'
+import { cate, pick, ruN } from '@/content/facts'
 import { category, label, paths } from '@/content/pagini'
 import { crumbs, graph, product } from '@/lib/jsonld'
 import { own } from '@/lib/own'
@@ -26,10 +26,10 @@ export async function tortMeta(lang: Lang, { params }: SlugParams): Promise<Meta
   const c = own(cakeBySlug, slug)
   if (!c) return {}
   const line = tr(lang, c.story).split('. ')[0].replace(/\.$/, '') + '.'
-  const name = tr(lang, c.name), from = lei(lang, catalogFrom(c.slug)), kgs = kg(lang, c.weights[c.weights.length - 1])
+  const name = tr(lang, c.name), from = lei(lang, catalogFrom(c.slug)), min = kg(lang, c.weights[0]), kgs = kg(lang, c.weights[c.weights.length - 1]), g = c.flavours.length
   return pageMeta(lang, `/torturi/${c.slug}`, pick(lang,
-    { title: `${name}, tort la comandă în Chișinău, de la ${from}`, desc: `De la ${from} la 500 g, 7 gusturi, până la ${kgs}${c.canWrite ? ', text inclus' : ''}, livrare în Chișinău. ${line}` },
-    { title: `${name}: торт на заказ в Кишинёве, от ${from}`, desc: `От ${from} за 500 г, 7 начинок, до ${kgs}${c.canWrite ? ', надпись включена' : ''}, доставка по Кишинёву. ${line}` }), c.slug, tr(lang, c.alt))
+    { title: `${name}, tort la comandă în Chișinău, de la ${from}`, desc: `De la ${from} la ${min}, ${cate(g, 'gusturi')}, până la ${kgs}${c.canWrite ? ', text inclus' : ''}, livrare în Chișinău. ${line}` },
+    { title: `${name}: торт на заказ в Кишинёве, от ${from}`, desc: `От ${from} за ${min}, ${ruN(g, ['начинка', 'начинки', 'начинок'])}, до ${kgs}${c.canWrite ? ', надпись включена' : ''}, доставка по Кишинёву. ${line}` }), c.slug, tr(lang, c.alt))
 }
 
 export async function TortView({ lang, params }: SlugParams & { lang: Lang }) {

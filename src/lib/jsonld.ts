@@ -2,12 +2,24 @@ import { realSocial, site } from '@/config/site'
 import { type Cake } from '@/data/torturi'
 import { kg, localPath, tr, type Lang } from '@/i18n'
 import { cheapest, pick, priciest } from '@/content/facts'
+import { paths } from '@/content/legaturi'
 import { catalogPrice } from './price'
 
 /** Date pentru Google și motoarele cu AI. Numai lucruri care se văd și pe pagină; fără note și recenzii, pentru că nu există. */
 const abs = (lang: Lang, path: string) => site.url + localPath(lang, path)
 export const BAKERY = `${site.url}/#bakery`
 const photo = (slug: string) => `${site.url}/foto/${slug}.jpg`
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+/** programul din site.hours, cu zilele la fel grupate; o zi închisă are 00:00–00:00, cum cere Google */
+const schedule = () => {
+  const groups = new Map<string, string[]>()
+  for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+    const h = site.hours[d], key = h ? h.join('-') : '00:00-00:00'
+    groups.set(key, [...(groups.get(key) ?? []), DAYS[d]])
+  }
+  return [...groups].map(([key, dayOfWeek]) => { const [opens, closes] = key.split('-'); return { '@type': 'OpeningHoursSpecification', dayOfWeek, opens, closes } })
+}
 
 /** atelierul: un singur identificator în ambele limbi */
 export const bakery = (lang: Lang) => ({
@@ -19,8 +31,8 @@ export const bakery = (lang: Lang) => ({
   geo: { '@type': 'GeoCoordinates', latitude: 46.94232, longitude: 28.92246 },
   hasMap: site.map,
   areaServed: [{ '@type': 'City', name: tr(lang, site.city) }, { '@type': 'AdministrativeArea', name: pick(lang, 'Municipiul Chișinău', 'Муниципий Кишинёв') }],
-  priceRange: `${cheapest}–${priciest} MDL`, currenciesAccepted: 'MDL',
-  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: site.hours[1]![0], closes: site.hours[1]![1] },
+  priceRange: `${cheapest}–${priciest} MDL`, currenciesAccepted: 'MDL', menu: abs(lang, paths.preturi),
+  openingHoursSpecification: schedule(),
   contactPoint: { '@type': 'ContactPoint', telephone: site.phoneRaw, email: site.email, contactType: 'customer service', availableLanguage: ['ro', 'ru'] },
   sameAs: realSocial().map((x) => x.href),
 })
