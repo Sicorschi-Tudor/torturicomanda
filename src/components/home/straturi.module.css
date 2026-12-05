@@ -78,10 +78,3 @@
   .chips button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .root { height: auto; } .pin { position: relative; top: 0; } }
-/* insigna Netlify ridică bara de jos, deci și ce stă deasupra ei */
-@media (max-width: 620px) and (orientation: portrait) {
-  :global(html:has(#nl-badge-frame)) .dock { bottom: calc(166px + env(safe-area-inset-bottom)); }
-  :global(html:has(#nl-badge-frame)) .text { bottom: calc(240px + env(safe-area-inset-bottom)); }
-  :global(html:has(#nl-badge-frame)) .stage { bottom: calc(306px + env(safe-area-inset-bottom)); }
-  :global(html:has(#nl-badge-frame)) .slice { width: min(57vw, calc(max(130px, 100svh - 530px) * var(--ar) * 0.52)); }
-}

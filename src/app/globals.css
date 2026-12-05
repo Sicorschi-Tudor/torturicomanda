@@ -106,3 +106,7 @@ section[tabindex='-1']:focus { outline: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 @media (prefers-reduced-transparency: reduce) { .glass, .btn.lumina, .rotund { background: #fff; backdrop-filter: none; } .glass.inchis { background: #161617; } .btn.clar, .rotund.clar { background: rgba(60, 40, 48, 0.9); } }
 }
+
+/* insigna „Powered by Netlify” pe care Netlify o pune singură în pagină (planul gratuit): ascunsă.
+   Dacă Netlify îi schimbă id-ul, apare din nou și trebuie actualizat aici. */
+#nl-badge-frame { display: none !important; }

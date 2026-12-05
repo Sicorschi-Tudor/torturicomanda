@@ -33,4 +33,3 @@
 @media (max-width: 520px) { .head { padding-left: 22px; } .list, .foot, .empty { padding-inline: 20px; } .item { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; } }
 @media (max-width: 420px) { .item { position: relative; } .del { position: absolute; top: 11px; right: 0; margin: 0; } .info strong { padding-right: 38px; } .qty button { width: 40px; } .total b { font-size: 1.75rem; } }
 @media (max-height: 520px) { .head { padding: 10px 14px 8px 24px; } .title { font-size: 1.5rem; } .foot { padding: 10px 24px 12px; gap: 8px 20px; grid-template-columns: 1fr auto; align-items: center; } .foot p { display: none; } .total { gap: 14px; } .total b { font-size: 1.5rem; } .item { padding: 12px 0; } }
-@media (max-width: 620px) { :global(html:has(#nl-badge-frame)) .panel { bottom: 168px; } }

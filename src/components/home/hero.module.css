@@ -106,4 +106,3 @@
 }
 /* „Слой за слоем” e mai lung */
 @media (max-width: 860px) and (orientation: portrait), (max-width: 620px) { .title:lang(ru) { font-size: min(14vw, 9svh); } }
-@media (max-width: 620px) { :global(html:has(#nl-badge-frame)) .layout { padding-bottom: 152px; } }
