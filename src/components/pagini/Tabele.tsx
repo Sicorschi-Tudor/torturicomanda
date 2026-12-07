@@ -1,4 +1,4 @@
-import { WEIGHTS } from '@/data/greutati'
+import { FIXED_WEIGHTS, WEIGHTS } from '@/data/greutati'
 import { flavours } from '@/data/gusturi'
 import { cakes } from '@/data/torturi'
 import { kg, portions, tr, type Lang } from '@/i18n'
@@ -19,8 +19,8 @@ export function PlainPrices({ lang, only }: { lang: Lang; only?: string }) {
   )
 }
 /** torturile din vitrină, cu decor, la gustul cel mai ieftin */
-export function CakePrices({ lang, slugs, weights = [0.5, 1, 1.5, 2, 3] }: { lang: Lang; slugs?: string[]; weights?: number[] }) {
-  const list = (slugs ? cakes.filter((c) => slugs.includes(c.slug)) : cakes).slice().sort((a, b) => cakeFrom(a.slug, 1) - cakeFrom(b.slug, 1))
+export function CakePrices({ lang, slugs, weights = [...FIXED_WEIGHTS, 2, 3, 4] }: { lang: Lang; slugs?: string[]; weights?: number[] }) {
+  const list = (slugs ? cakes.filter((c) => slugs.includes(c.slug)) : cakes).slice().sort((a, b) => cakeFrom(a.slug, FIXED_WEIGHTS[1]) - cakeFrom(b.slug, FIXED_WEIGHTS[1]))
   return (
     <Table caption={pick(lang, 'Torturile din vitrină, cu decor și text, cu gustul cel mai ieftin: preț în lei', 'Торты с витрины, с декором и надписью, с самой недорогой начинкой: цена в леях')} head={[pick(lang, 'Tort', 'Торт'), ...weights.map((w) => kg(lang, w))]}
       rows={[...list.map((c) => ({ key: c.slug, cells: [<TLink key="l" href={`/torturi/${c.slug}`}>{tr(lang, c.name)}</TLink>, ...weights.map((w) => (c.weights.includes(w) ? n(cakeFrom(c.slug, w)) : '–'))] })), portionRow(lang, weights)]} />

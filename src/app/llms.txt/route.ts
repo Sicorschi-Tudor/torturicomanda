@@ -3,8 +3,8 @@ import { WEIGHTS } from '@/data/greutati'
 import { flavours } from '@/data/gusturi'
 import { cakes, occasions } from '@/data/torturi'
 import { PORTION_G, kg, localPath, portions } from '@/i18n'
-import { REQUEST_LEAD, catalogFrom, plain } from '@/lib/price'
-import { LEAD_MAX, LEAD_MIN, MIN_W, UPDATED, cate, range, zile, zileRange } from '@/content/facts'
+import { REQUEST_LEAD, catalogFrom, kgPrice, plain } from '@/lib/price'
+import { LEAD_MAX, LEAD_MIN, MIN_W, UPDATED, cate, range, weightChoices, zile, zileRange } from '@/content/facts'
 import { label, paths, type PageId } from '@/content/pagini'
 
 export const dynamic = 'force-static'
@@ -29,7 +29,8 @@ Actualizat: ${UPDATED}
 - Termen: ${zileRange('ro', LEAD_MIN, LEAD_MAX)} înainte, după model și greutate; tort după poză cel puțin ${zile('ro', REQUEST_LEAD)}; cel mult ${zile('ro', site.maxDaysAhead)} înainte
 
 ## Prețuri, tort simplu cu text, fără decor
-${flavours.map((f) => `- ${f.name}: ${WEIGHTS.map((w) => `${kg('ro', w)} ${plain(f.id, w)}`).join(', ')} lei`).join('\n')}
+Kilogramul costă la fel la orice greutate. Greutăți: ${weightChoices('ro')}.
+${flavours.map((f) => `- ${f.name}: ${kgPrice(f.id)} lei/kg; ${WEIGHTS.map((w) => `${kg('ro', w)} ${plain(f.id, w)}`).join(', ')} lei`).join('\n')}
 Porții (cam ${PORTION_G} g): ${WEIGHTS.map((w) => `${kg('ro', w)} = ${portions(w)}`).join(', ')}.
 
 ## Torturi din vitrină, preț de la, la ${kg('ro', MIN_W)}

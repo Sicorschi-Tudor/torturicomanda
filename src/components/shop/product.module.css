@@ -50,6 +50,19 @@
 .wts i { font-style: normal; }
 .wts small { font-size: 0.82rem; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wts label[data-on='true'] { border-color: var(--negru); box-shadow: 0 0 0 1px var(--negru); }
+.wts label[data-own] b { white-space: normal; }
+/* „Altă greutate”: clientul scrie greutatea sau o schimbă din butoane */
+.own { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; padding: 7px 20px 7px 7px; border-radius: 26px; background: #fff; border: 1px solid var(--linie); animation: scurt 0.5s var(--ease); }
+.ownStep { display: flex; align-items: center; gap: 4px; }
+.ownStep :global(.rotund) { width: 44px; height: 44px; }
+.ownStep :global(.rotund:disabled) { opacity: 0.35; cursor: default; }
+.ownIn { display: flex; align-items: baseline; justify-content: center; gap: 5px; min-width: 92px; padding: 4px 6px; border-radius: 12px; cursor: text; font-size: 1.2rem; font-weight: 500; }
+.ownIn input { width: 2.6em; padding: 0; border: 0; background: none; outline: none; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ownIn span { color: var(--text-2); }
+.ownIn:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--negru); }
+.ownIn:has(input[aria-invalid='true']) { box-shadow: 0 0 0 2px #b3261e; color: #b3261e; }
+.ownPrice { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rule[data-bad='true'] { color: #b3261e; font-weight: 500; }
 @media (hover: hover) { .wts label:hover { border-color: rgba(0, 0, 0, 0.42); } }
 /* din ce e făcut prețul */
 .calc { display: grid; border-top: 1px solid var(--linie); }

@@ -8,7 +8,8 @@ import { site } from '@/config/site'
 import { useLang } from '@/i18n/client'
 import { minDate } from '@/lib/dates'
 import { MAX_CAKE_TEXT } from '@/data/cerere'
-import { cakeLead, catalogParts, catalogPrice } from '@/lib/price'
+import { cakeLead, catalogParts, catalogPrice, kgPrice } from '@/lib/price'
+import { CUSTOM_MIN, CUSTOM_STEP, FIXED_WEIGHTS } from '@/data/greutati'
 import { askShelf, shelfHref } from '@/lib/vitrina'
 import { flyToCart } from '@/lib/fly'
 import { gsap, reduced, useGSAP, late } from '@/lib/gsap'
@@ -16,12 +17,12 @@ import { cuts, roundPoly } from '@/lib/wedge'
 import { useCart } from '@/store/cart'
 import { Price } from '@/components/ui/Price'
 import { SplitTitle } from '@/components/ui/SplitTitle'
-import { ArrowLeft, Bag, Check, Chevron, ChevronL } from '@/components/ui/icons'
+import { ArrowLeft, Bag, Check, Chevron, ChevronL, Minus, Plus } from '@/components/ui/icons'
 import { TLink, onRevealed } from '@/components/shell/Glaze'
 import s from './product.module.css'
 
-/** câte pe rând, ca rândurile să iasă pline */
-const cols = (n: number) => (n % 5 === 0 ? 5 : n % 4 === 0 ? 4 : 3)
+/** 2.5 → „2,5”, cum se scrie în căsuța pentru greutate */
+const comma = (n: number) => String(n).replace('.', ',')
 const order = ['urca', 'coboara', 'felie', 'usa', 'bloc']
 
 export function Product({ slug }: { slug: string }) {
@@ -31,6 +32,14 @@ export function Product({ slug }: { slug: string }) {
   const prev = cakes[(at - 1 + cakes.length) % cakes.length], next = cakes[(at + 1) % cakes.length]
   const [fl, setFl] = useState(c.flavours[0])
   const [w, setW] = useState(c.weights[0])
+  /** greutățile fixe au buton; de la CUSTOM_MIN în sus, clientul scrie greutatea */
+  const fixed = c.weights.filter((x) => FIXED_WEIGHTS.includes(x)), own = c.weights.filter((x) => x >= CUSTOM_MIN)
+  const max = c.weights[c.weights.length - 1]
+  const [ownW, setOwnW] = useState(CUSTOM_MIN)
+  const [draft, setDraft] = useState(comma(CUSTOM_MIN))
+  const isOwn = own.includes(w)
+  const typedW = draft.trim() ? Number(draft.replace(',', '.')) : NaN
+  const bad = isOwn && !own.includes(typedW)
   const [msg, setMsg] = useState('')
   const [first, setFirst] = useState('')
   const [ok, setOk] = useState(false)
@@ -52,6 +61,7 @@ export function Product({ slug }: { slug: string }) {
         sessionStorage.removeItem('chocotort-limba')
         setFl(o.fl)
         setW(o.w)
+        if (o.w >= CUSTOM_MIN) { setOwnW(o.w); setDraft(comma(o.w)) }
         setMsg(String(o.msg ?? '').slice(0, 40))
         return
       }
@@ -120,6 +130,19 @@ export function Product({ slug }: { slug: string }) {
     setTimeout(() => setOpen(true), reduced() ? 0 : 950)
   }
   const tags = occasions.filter((o) => c.occasions.includes(o.id))
+  /** greutatea scrisă de client, adusă la pas și între margini */
+  const setOwn = (n: number) => {
+    const v = Math.min(max, Math.max(CUSTOM_MIN, Math.round((Number.isFinite(n) ? n : ownW) / CUSTOM_STEP) * CUSTOM_STEP))
+    setOwnW(v); setDraft(comma(v)); setW(v)
+  }
+  const type = (v: string) => {
+    const x = v.replace(/[^\d.,]/g, '').slice(0, 4)
+    setDraft(x)
+    const n = Number(x.replace(',', '.'))
+    if (own.includes(n)) { setOwnW(n); setW(n) }
+  }
+  const unit = kg(1).replace(/^1\s*/, '')
+  const priced = (x: number) => lei(catalogPrice(slug, x, fl)).split(/ (?=\D+$)/).map((z, i) => (i ? <i key={i}> {z}</i> : z))
 
   return (
     <div ref={root} className={s.root}>
@@ -167,15 +190,38 @@ export function Product({ slug }: { slug: string }) {
 
             <fieldset data-row className={s.field}>
               <legend>{t('Greutate')}</legend>
-              <div className={s.wts} style={{ '--c': cols(c.weights.length) } as React.CSSProperties}>
-                {c.weights.map((x) => (
+              <div className={s.wts} style={{ '--c': fixed.length + 1 } as React.CSSProperties}>
+                {fixed.map((x) => (
                   <label key={x} data-on={w === x}>
                     <input type="radio" name="kg" className="sr" checked={w === x} onChange={() => setW(x)} />
-                    <b>{kg(x)}</b><small>{lei(catalogPrice(slug, x, fl)).split(/ (?=\D+$)/).map((z, i) => (i ? <i key={i}> {z}</i> : z))}</small>
+                    <b>{kg(x)}</b><small>{priced(x)}</small>
                   </label>
                 ))}
+                <label data-on={isOwn} data-own>
+                  <input type="radio" name="kg" className="sr" checked={isOwn} onChange={() => setOwn(ownW)} />
+                  <b>{t('Altă greutate')}</b><small>{comma(CUSTOM_MIN)}–{kg(max)}</small>
+                </label>
               </div>
-              <p className={s.hint}>
+              {isOwn && (
+                <div className={s.own}>
+                  <div className={s.ownStep} role="group" aria-label={t('Greutatea ta')}>
+                    <button type="button" className="rotund" onClick={() => setOwn(ownW - CUSTOM_STEP)} disabled={ownW <= CUSTOM_MIN} aria-label={t('Cu 500 g mai puțin')}><Minus size={18} /></button>
+                    <label className={s.ownIn}>
+                      <input value={draft} onChange={(e) => type(e.target.value)} onBlur={() => setOwn(typedW)} onFocus={(e) => e.target.select()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') { e.preventDefault(); setOwn(typedW) }
+                          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setOwn(ownW + (e.key === 'ArrowUp' ? CUSTOM_STEP : -CUSTOM_STEP)) }
+                        }}
+                        inputMode="decimal" autoComplete="off" enterKeyHint="done" aria-label={t('Greutatea, în kilograme')} aria-invalid={bad} aria-describedby="kg-h" />
+                      <span aria-hidden="true">{unit}</span>
+                    </label>
+                    <button type="button" className="rotund" onClick={() => setOwn(ownW + CUSTOM_STEP)} disabled={ownW >= max} aria-label={t('Cu 500 g mai mult')}><Plus size={18} /></button>
+                  </div>
+                  <span className={s.ownPrice} aria-live="polite">{lei(catalogPrice(slug, ownW, fl))}</span>
+                </div>
+              )}
+              <p className={s.hint} id="kg-h">
+                {isOwn && <span className={s.rule} data-bad={bad}>{t('Scrie greutatea de la {a} la {b}, din 500 în 500 g.', { a: comma(CUSTOM_MIN), b: kg(max) })} </span>}
                 {c.twoFrom && <>{t('De la {kg} facem două inimi, nu una.', { kg: kg(c.twoFrom) })} </>}
                 {c.decor && <>{t('Decorul din poză se face pe măsura tortului.')} </>}
                 {t('Ai nevoie de mai mult de {kg}?', { kg: kg(c.weights[c.weights.length - 1]) })} <TLink href="/#contact">{c.maxKg ? t('Scrie-ne, facem două torturi la fel') : t('Scrie-ne, îl facem pe etaje')}</TLink>.
@@ -224,7 +270,7 @@ export function Product({ slug }: { slug: string }) {
         <div data-fact><dt>{t('Păstrare')}</dt><dd>{t('La frigider, 72 de ore. Scoate-l cu 30 de minute înainte de tăiere.')}</dd></div>
         <div data-fact><dt>{t('Comandă')}</dt><dd>{tn(cakeLead(slug, w), 'Cu cel puțin o zi înainte, pe site la orice oră. Te sunăm să confirmăm.', 'Cu cel puțin {n} zile înainte, pe site la orice oră. Te sunăm să confirmăm.')}</dd></div>
         <div data-fact><dt>{t('Livrare')}</dt><dd>{t('{a} în Chișinău, {b} în suburbii, gratuită de la {c}. Sau ridici gratuit din Botanica, bd. Dacia 60/12.', { a: lei(site.delivery.chisinau), b: lei(site.delivery.suburbii), c: lei(site.delivery.freeFrom) })} <TLink href="/livrare">{t('Detalii')}</TLink></dd></div>
-        <div data-fact><dt>{t('Preț')}</dt><dd>{t('{p} pe kilogram la {kg}, fără decor.', { p: lei(Math.round(base / w)), kg: kg(w) })} {t('Cu cât tortul e mai mare, cu atât kilogramul e mai ieftin.')}</dd></div>
+        <div data-fact><dt>{t('Preț')}</dt><dd>{t('{f}: {p} pe kilogram, la orice greutate.', { f: t(f.name), p: lei(kgPrice(fl)) })} {decor > 0 ? t('Decorul din poză se adaugă separat.') : t('Textul pe tort e inclus.')}</dd></div>
       </dl>
 
       {/* pe telefon, prețul și butonul rămân la îndemână */}

@@ -35,32 +35,32 @@ const base: Base[] = [
   {
     id: 'snickers',
     name: 'Snickers',
-    short: 'Ciocolată, caramel sărat, arahide prăjite',
+    short: 'Ciocolată, cheesecake cu caramel, caramel sărat',
     story:
-      'Blat de ciocolată, cremă cu caramel, un vârf de sare și arahide prăjite care rămân crocante. Pe deasupra, ganache de ciocolată.',
-    ingredients: ['blat de ciocolată', 'caramel sărat', 'arahide prăjite', 'cremă mascarpone', 'ganache de ciocolată'],
+      'Blat de ciocolată, cheesecake cu caramel și caramel sărat cu arahide. Deasupra, cremă de ciocolată și bucăți de ciocolată.',
+    ingredients: ['blat de ciocolată', 'cheesecake cu caramel', 'caramel sărat', 'arahide', 'cremă de ciocolată'],
     allergens: ['gluten', 'ouă', 'lactate', 'arahide', 'soia'],
-    layers: ['Ganache, caramel și arahide', 'Blat de ciocolată', 'Cremă, caramel și arahide', 'Blat de ciocolată', 'Cremă, caramel și arahide', 'Blat de ciocolată', 'Cremă, caramel și arahide', 'Blat de ciocolată'],
+    layers: ['Cremă de ciocolată', 'Blat de ciocolată', 'Caramel sărat cu arahide', 'Blat de ciocolată', 'Cheesecake cu caramel', 'Blat de ciocolată', 'Caramel sărat cu arahide', 'Blat de ciocolată'],
   },
   {
     id: 'vanilie-capsuni',
-    name: 'Vanilie cu căpșuni',
-    short: 'Pandișpan de vanilie, mascarpone, căpșuni',
+    name: 'Plombir cu căpșuni',
+    short: 'Pandișpan cu lapte, mousse și confit de căpșuni',
     story:
-      'Pandișpan pufos însiropat, cremă ușoară de mascarpone și confit de căpșuni între blaturi. Deasupra, căpșuni, proaspete în sezon.',
-    ingredients: ['pandișpan de vanilie', 'cremă mascarpone', 'căpșuni', 'confit de căpșuni', 'frișcă naturală'],
+      'Pandișpan vanilat cu lapte, confit de căpșuni și mousse de căpșuni, cu cremă cream cheese între straturi și deasupra. Două straturi de căpșuni, între trei pandișpanuri.',
+    ingredients: ['pandișpan vanilat cu lapte', 'confit de căpșuni', 'mousse de căpșuni', 'cremă cream cheese'],
     allergens: ['gluten', 'ouă', 'lactate'],
-    layers: ['Cremă și căpșuni', 'Pandișpan de vanilie', 'Căpșuni și mascarpone', 'Pandișpan de vanilie', 'Cremă mascarpone', 'Pandișpan de vanilie', 'Căpșuni și mascarpone', 'Pandișpan de vanilie'],
+    layers: ['Cremă cream cheese', 'Pandișpan vanilat cu lapte', 'Confit și mousse de căpșuni', 'Pandișpan vanilat cu lapte', 'Confit și mousse de căpșuni', 'Pandișpan vanilat cu lapte'],
   },
   {
     id: 'oreo',
-    name: 'Oreo',
-    short: 'Ciocolată, cremă de brânză, biscuiți Oreo',
+    name: 'Oreo cu căpșuni',
+    short: 'Ciocolată, cheesecake cu Oreo, căpșuni',
     story:
-      'Blat de ciocolată și cremă de brânză cu biscuiți zdrobiți chiar înainte de asamblare, ca să se simtă când muști, nu doar la gust.',
-    ingredients: ['blat de ciocolată', 'cremă de brânză', 'biscuiți Oreo', 'frișcă naturală'],
+      'Blat de ciocolată, cheesecake și mousse cu Oreo, iar deasupra cremă cream cheese cu căpșuni. Bucățile de biscuit se văd în fiecare strat.',
+    ingredients: ['blat de ciocolată', 'cheesecake', 'mousse Oreo', 'cremă cream cheese', 'căpșuni', 'biscuiți Oreo'],
     allergens: ['gluten', 'ouă', 'lactate', 'soia'],
-    layers: ['Cremă și biscuit Oreo', 'Blat de ciocolată', 'Cremă cu bucăți de Oreo', 'Blat de ciocolată', 'Cremă cu bucăți de Oreo', 'Blat de ciocolată', 'Cremă cu bucăți de Oreo', 'Blat de ciocolată'],
+    layers: ['Cremă cream cheese cu căpșuni', 'Blat de ciocolată', 'Mousse cheesecake cu Oreo', 'Blat de ciocolată', 'Mousse cheesecake cu Oreo', 'Blat de ciocolată', 'Mousse cheesecake cu Oreo', 'Blat de ciocolată'],
   },
   {
     id: 'medovik',
@@ -76,12 +76,22 @@ const base: Base[] = [
   {
     id: 'mango-maracuja',
     name: 'Mango și maracuja',
-    short: 'Blat de vanilie, mango, maracuja',
+    short: 'Blat cu lapte, mousse de mango, maracuja',
     story:
-      'Cubulețe de mango și maracuja cu tot cu semințe, acrișoare cât trebuie, pe cremă ușoară de mascarpone. Bun pentru cine nu vrea un tort prea dulce.',
-    ingredients: ['blat de vanilie', 'mango', 'maracuja', 'cremă mascarpone'],
+      'Blat vanilat cu lapte, mousse de mango, confit de maracuja și confit de mango cu bucăți de fruct. Bun pentru cine nu vrea un tort prea dulce.',
+    ingredients: ['blat vanilat cu lapte', 'mousse de mango', 'confit de maracuja', 'confit de mango', 'bucăți de mango'],
     allergens: ['gluten', 'ouă', 'lactate'],
-    layers: ['Cremă, mango și maracuja', 'Blat de vanilie', 'Mango, maracuja și cremă', 'Blat de vanilie', 'Cremă mascarpone', 'Blat de vanilie', 'Mango, maracuja și cremă', 'Blat de vanilie'],
+    layers: ['Cremă albă', 'Blat vanilat cu lapte', 'Mousse de mango', 'Blat vanilat cu lapte', 'Confit de maracuja', 'Blat vanilat cu lapte', 'Confit de mango cu bucăți de fruct', 'Blat vanilat cu lapte'],
+  },
+  {
+    id: 'afine-lamaie',
+    name: 'Afine și lămâie',
+    short: 'Blat cu lămâie, cheesecake cu afine, lemon curd',
+    story:
+      'Blat cu lămâie, cheesecake cu afine, confit de afine și lemon curd, o cremă acrișoară de lămâie.',
+    ingredients: ['blat cu lămâie', 'cheesecake cu afine', 'confit de afine', 'lemon curd'],
+    allergens: ['gluten', 'ouă', 'lactate'],
+    layers: ['Cremă albă', 'Blat cu lămâie', 'Confit de afine', 'Blat cu lămâie', 'Lemon curd', 'Blat cu lămâie', 'Cheesecake cu afine', 'Blat cu lămâie'],
   },
   {
     id: 'raffaello',

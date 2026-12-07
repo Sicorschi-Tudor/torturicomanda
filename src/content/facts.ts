@@ -1,16 +1,16 @@
 import { site } from '@/config/site'
 import { flavours } from '@/data/gusturi'
-import { WEIGHTS } from '@/data/greutati'
+import { CUSTOM_MIN, CUSTOM_STEP, FIXED_WEIGHTS, WEIGHTS } from '@/data/greutati'
 import { decor } from '@/data/preturi'
 import { cakeBySlug, cakes, type Cake, type Occasion } from '@/data/torturi'
 import { PORTION_G, kg, lei, portions, ruForm, tr, type Lang } from '@/i18n'
-import { cakeLead, catalogFrom, catalogPrice, plain } from '@/lib/price'
+import { cakeLead, catalogFrom, catalogPrice, kgPrice, plain } from '@/lib/price'
 
 /** Textele paginilor stau aici, în ambele limbi; cifrele vin din tabelul de prețuri, deci nu pot rămâne în urmă. */
 export const pick = <T,>(lang: Lang, ro: T, ru: T): T => (lang === 'ru' ? ru : ro)
 
 /** ultima dată când s-au schimbat prețurile sau condițiile; se scrie de mână */
-export const UPDATED = '2026-11-30'
+export const UPDATED = '2026-12-07'
 
 /** „a, b și c” */
 export const list = (lang: Lang, a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ${pick(lang, 'și', 'и')} ${a[a.length - 1]}`)
@@ -31,8 +31,15 @@ export const zileRange = (lang: Lang, a: number, b: number) => (a === b ? zile(l
 /** cea mai mică și cea mai mare greutate la care se face un tort */
 export const MIN_W = WEIGHTS[0]
 export const MAX_W = WEIGHTS[WEIGHTS.length - 1]
-/** pasul dintre greutăți */
-export const STEP_W = WEIGHTS[1] - WEIGHTS[0]
+/** a doua greutate fixă (1,7 kg), reperul pentru un tort obișnuit */
+export const MID_W = FIXED_WEIGHTS[1]
+/** pasul greutății pe care o alege clientul, de la CUSTOM_MIN în sus */
+export const STEP_W = CUSTOM_STEP
+/** „500 g, 1,7 kg sau de la 2 la 4 kg, din 500 în 500 g” */
+export const weightChoices = (lang: Lang, hi = MAX_W) => {
+  const fixed = FIXED_WEIGHTS.map((w) => kg(lang, w)).join(', '), lo = String(CUSTOM_MIN).replace('.', ',')
+  return pick(lang, `${fixed} sau de la ${lo} la ${kg(lang, hi)}, din ${STEP_W * 1000} în ${STEP_W * 1000} g`, `${fixed} или от ${lo} до ${kg(lang, hi)} с шагом ${kg(lang, STEP_W)}`)
+}
 /** „de la 500 g la 4 kg” / „от 500 г до 4 кг” */
 export const range = (lang: Lang, lo = MIN_W, hi = MAX_W) => pick(lang, `de la ${kg(lang, lo)} la ${kg(lang, hi)}`, `от ${kg(lang, lo)} до ${kg(lang, hi)}`)
 /** cea mai mare greutate la care se face măcar unul dintre torturi */
@@ -53,10 +60,13 @@ export const nb = (s: string) => s.replace(/(\d) (?=(kg|g|lei|кг|г|леев|�
 /** tortul simplu, la o greutate: cel mai ieftin și cel mai scump gust */
 export const plainMin = (w: number) => Math.min(...flavours.map((f) => plain(f.id, w)))
 export const plainMax = (w: number) => Math.max(...flavours.map((f) => plain(f.id, w)))
-/** „Red Velvet 385, Snickers și Medovik 395…” */
-export function flavourPrices(lang: Lang, w: number) {
-  const by = new Map<number, string[]>()
-  for (const f of flavours) by.set(plain(f.id, w), [...(by.get(plain(f.id, w)) ?? []), flavourName(lang, f.id)])
+/** lei pe kilogram: cel mai ieftin și cel mai scump gust */
+export const KG_MIN = Math.min(...flavours.map((f) => kgPrice(f.id)))
+export const KG_MAX = Math.max(...flavours.map((f) => kgPrice(f.id)))
+/** „Red Velvet, Snickers și Medovik 580, Oreo cu căpșuni 600…”: la o greutate sau, fără ea, pe kilogram */
+export function flavourPrices(lang: Lang, w?: number) {
+  const by = new Map<number, string[]>(), p = (id: string) => (w ? plain(id, w) : kgPrice(id))
+  for (const f of flavours) by.set(p(f.id), [...(by.get(p(f.id)) ?? []), flavourName(lang, f.id)])
   return [...by].sort((a, b) => a[0] - b[0]).map(([p, n]) => `${list(lang, n)} ${num(p)}`).join(', ')
 }
 /** cât adaugă decorul din vitrină, la o greutate */

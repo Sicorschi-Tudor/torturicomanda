@@ -8,9 +8,9 @@ import { cakeBySlug, cakes, occasions } from '@/data/torturi'
 import { MAX_CAKE_TEXT, MAX_PHOTOS } from '@/data/cerere'
 import { PORTION_G, kg, lei, portions, tr, type Lang } from '@/i18n'
 import { own } from '@/lib/own'
-import { REQUEST_LEAD, catalogFrom, plain } from '@/lib/price'
+import { REQUEST_LEAD, catalogFrom, kgPrice, plain } from '@/lib/price'
 import { bakery, crumbs, faqPage, graph, itemList, page, type Crumb } from '@/lib/jsonld'
-import { L, MAX_W, MIN_W, UPDATED, baptism, baptismLead, cakeName, cate, decorRange, list, pick, plainMin, range, ruN, weightFor, zile } from '@/content/facts'
+import { KG_MAX, KG_MIN, L, MAX_W, MID_W, MIN_W, UPDATED, baptism, baptismLead, cakeName, cate, decorRange, flavourName, list, pick, plainMin, range, ruN, weightChoices, weightFor, zile } from '@/content/facts'
 import { answer, faq, faqBy, groups, type QA } from '@/content/faq'
 import { flavourHead, head, label, paths, type Head, type PageId } from '@/content/pagini'
 import { messages } from '@/content/mesaje'
@@ -34,7 +34,7 @@ const linkTo = (lang: Lang, ...ids: PageId[]) => ids.map((id) => {
   const x = L(lang), chars = pick(lang, cate(MAX_CAKE_TEXT, 'caractere'), ruN(MAX_CAKE_TEXT, ['знака', 'знаков', 'знаков']))
   const text: Record<PageId, string> = {
     acasa: '', torturi: pick(lang, `${cate(cakes.length, 'modele')}, cu prețul la ${x.kg(MIN_W)}`, `${ruN(cakes.length, ['модель', 'модели', 'моделей'])} с ценой за ${x.kg(MIN_W)}`),
-    gusturi: pick(lang, 'Ce e înăuntru, alergeni și preț', 'Что внутри, аллергены и цена'), preturi: pick(lang, `De la ${x.lei(plainMin(0.5))} la 500 g și ${x.lei(plainMin(1))} la 1 kg`, `От ${x.lei(plainMin(0.5))} за 500 г и ${x.lei(plainMin(1))} за 1 кг`),
+    gusturi: pick(lang, 'Ce e înăuntru, alergeni și preț', 'Что внутри, аллергены и цена'), preturi: pick(lang, `${KG_MIN}–${x.lei(KG_MAX)} kilogramul, de la ${x.lei(plainMin(0.5))} la 500 g`, `${KG_MIN}–${x.lei(KG_MAX)} за килограмм, от ${x.lei(plainMin(0.5))} за 500 г`),
     livrare: pick(lang, `${x.city} în oraș, ${x.suburb} în suburbii, gratuită de la ${x.free}`, `${x.city} по городу, ${x.suburb} в пригороды, от ${x.free} бесплатно`), poza: pick(lang, 'Trimiți poza, te sunăm cu prețul', 'Присылаете фото, мы называем цену'),
     'cate-kg': pick(lang, 'Tabel și calculator după invitați', 'Таблица и калькулятор по числу гостей'), mesaje: pick(lang, `Idei scurte, de cel mult ${chars}`, `Короткие идеи, до ${chars}`),
     intrebari: pick(lang, `${cate(faq.length, 'răspunsuri')} scurte, cu cifre`, `${ruN(faq.length, ['короткий ответ', 'коротких ответа', 'коротких ответов'])} с цифрами`), contact: pick(lang, 'Botanica, bd. Dacia 60/12', 'Ботаника, бул. Дачия 60/12'), botez: pick(lang, `${cate(baptism.length, 'modele')}, de la ${x.lei(Math.min(...baptism.map(catalogFrom)))}`, `${ruN(baptism.length, ['модель', 'модели', 'моделей'])}, от ${x.lei(Math.min(...baptism.map(catalogFrom)))}`),
@@ -49,12 +49,14 @@ type P = { lang: Lang }
 /* ---------- prețuri ---------- */
 export const preturiMeta = meta('preturi', 'funda-roz')
 export function PreturiView({ lang }: P) {
-  const h = head(lang, 'preturi'), t = trail(lang, 'preturi'), x = L(lang), items = qa(lang, ['pret', 'calcul', 'pret-1', 'pret-2', 'kg', 'text', 'buget', 'mare'])
+  const h = head(lang, 'preturi'), t = trail(lang, 'preturi'), x = L(lang), items = qa(lang, ['pret', 'calcul', 'pret-17', 'pret-2', 'kg', 'text', 'buget', 'mare'])
+  /** gustul cu kilogramul cel mai scump */
+  const top = flavours.reduce((a, f) => (kgPrice(f.id) > kgPrice(a.id) ? f : a)).id
   return (
     <main id="continut">
       <PageHead lang={lang} head={h} trail={t} cake="funda-roz" cut="coboara" updated><BtnLink href="/torturi">{pick(lang, 'Alege tortul', 'Выбрать торт')}</BtnLink><BtnLink tone="lumina" href={paths.poza}>{label(lang, 'poza')}</BtnLink></PageHead>
-      <Sec id="simplu" wide title={pick(lang, 'Tort simplu, cu text', 'Простой торт с надписью')}><PlainPrices lang={lang} /><p className={s.small}>{pick(lang, `Porția e socotită la cam ${x.portion}. Cu cât tortul e mai mare, cu atât kilogramul e mai ieftin. Prețul final îl confirmăm la telefon.`, `Порция считается примерно по ${x.portion}. Чем больше торт, тем дешевле килограмм. Итоговую цену подтверждаем по телефону.`)}</p></Sec>
-      <Sec id="decor" wide title={pick(lang, 'Torturile din vitrină, cu decor', 'Торты с витрины, с декором')}><CakePrices lang={lang} /><p className={s.small}>{pick(lang, `Prețul crește cu gusturile mai scumpe: Raffaello adaugă între ${plain('raffaello', 0.5) - plainMin(0.5)} lei la 500 g și ${plain('raffaello', 3) - plainMin(3)} lei la 3 kg.`, `С более дорогими начинками цена выше: «Рафаэлло» добавляет от ${plain('raffaello', 0.5) - plainMin(0.5)} леев за 500 г до ${plain('raffaello', 3) - plainMin(3)} леев за 3 кг.`)}</p></Sec>
+      <Sec id="simplu" wide title={pick(lang, 'Tort simplu, cu text', 'Простой торт с надписью')}><PlainPrices lang={lang} /><p className={s.small}>{pick(lang, `Porția e socotită la cam ${x.portion}. Kilogramul costă la fel la orice greutate, ${KG_MIN}–${x.lei(KG_MAX)}, după gust. Prețul final îl confirmăm la telefon.`, `Порция считается примерно по ${x.portion}. Килограмм стоит одинаково при любом весе, ${KG_MIN}–${x.lei(KG_MAX)}, в зависимости от начинки. Итоговую цену подтверждаем по телефону.`)}</p></Sec>
+      <Sec id="decor" wide title={pick(lang, 'Torturile din vitrină, cu decor', 'Торты с витрины, с декором')}><CakePrices lang={lang} /><p className={s.small}>{pick(lang, `Prețurile sunt cu gustul cel mai ieftin, ${x.lei(KG_MIN)} kilogramul. Cu ${flavourName(lang, top)}, cel mai scump, tortul costă cu ${plain(top, 0.5) - plainMin(0.5)} lei mai mult la 500 g și cu ${plain(top, 3) - plainMin(3)} lei mai mult la 3 kg.`, `Цены указаны с самой недорогой начинкой, ${x.lei(KG_MIN)} за килограмм. С самой дорогой, ${flavourName(lang, top)}, торт дороже на ${plain(top, 0.5) - plainMin(0.5)} леев при 500 г и на ${plain(top, 3) - plainMin(3)} леев при 3 кг.`)}</p></Sec>
       <Sec id="calcul" title={pick(lang, 'Ce intră în preț', 'Что входит в цену')}>
         <Facts items={[
           [pick(lang, 'Tort', 'Торт'), pick(lang, 'Blat și cremă, după gust și greutate', 'Бисквит и крем; цена зависит от начинки и веса')],
@@ -104,8 +106,8 @@ export const pozaMeta = meta('poza', 'ursulet-baloane')
 export function PozaView({ lang }: P) {
   const h = head(lang, 'poza'), t = trail(lang, 'poza'), x = L(lang), items = qa(lang, ['poza', 'poza-pret', 'termen', 'text', 'mare'])
   const steps: [string, string][] = pick<[string, string][]>(lang,
-    [['Încarci poza', `Până la ${cate(MAX_PHOTOS, 'poze')}: un tort văzut pe internet, o schiță, invitația de la eveniment.`], ['Alegi greutatea și gustul', `De la ${x.kg(MIN_W)} la ${x.kg(MAX_W)} și oricare din cele ${cate(flavours.length, 'gusturi')}. Dacă nu știi, te sfătuim noi.`], ['Scrii textul și ce vrei altfel', `Textul e inclus, până la ${cate(MAX_CAKE_TEXT, 'caractere')}. La „Altceva de știut” scrii ce vrei schimbat față de poză și dacă ai alergii.`], ['Te sunăm cu prețul', 'Îți spunem prețul înainte să decizi. Trimiterea pozei nu te obligă la nimic.']],
-    [['Загружаете фото', `До ${MAX_PHOTOS} фото: торт из интернета, эскиз, приглашение на праздник.`], ['Выбираете вес и начинку', `От ${x.kg(MIN_W)} до ${x.kg(MAX_W)} и любая из ${ruN(flavours.length, ['начинки', 'начинок', 'начинок'])}. Если сомневаетесь, посоветуем.`], ['Пишете надпись и что изменить', `Надпись включена, до ${ruN(MAX_CAKE_TEXT, ['знака', 'знаков', 'знаков'])}. В поле «Что ещё важно» напишите, что сделать иначе, чем на фото, и есть ли аллергии.`], ['Звоним и называем цену', 'Называем цену до того, как вы решите. Отправка фото ни к чему не обязывает.']])
+    [['Încarci poza', `Până la ${cate(MAX_PHOTOS, 'poze')}: un tort văzut pe internet, o schiță, invitația de la eveniment.`], ['Alegi greutatea și gustul', `${weightChoices(lang)}, cu oricare din cele ${cate(flavours.length, 'gusturi')}. Dacă nu știi, te sfătuim noi.`], ['Scrii textul și ce vrei altfel', `Textul e inclus, până la ${cate(MAX_CAKE_TEXT, 'caractere')}. La „Altceva de știut” scrii ce vrei schimbat față de poză și dacă ai alergii.`], ['Te sunăm cu prețul', 'Îți spunem prețul înainte să decizi. Trimiterea pozei nu te obligă la nimic.']],
+    [['Загружаете фото', `До ${MAX_PHOTOS} фото: торт из интернета, эскиз, приглашение на праздник.`], ['Выбираете вес и начинку', `${weightChoices(lang)}, с любой из ${ruN(flavours.length, ['начинки', 'начинок', 'начинок'])}. Если сомневаетесь, посоветуем.`], ['Пишете надпись и что изменить', `Надпись включена, до ${ruN(MAX_CAKE_TEXT, ['знака', 'знаков', 'знаков'])}. В поле «Что ещё важно» напишите, что сделать иначе, чем на фото, и есть ли аллергии.`], ['Звоним и называем цену', 'Называем цену до того, как вы решите. Отправка фото ни к чему не обязывает.']])
   return (
     <main id="continut">
       <PageHead lang={lang} head={h} trail={t} cake="ursulet-baloane" cut="usa"><BtnLink href="/comanda?mod=poza">{pick(lang, 'Trimite poza', 'Отправить фото')}</BtnLink></PageHead>
@@ -114,7 +116,7 @@ export function PozaView({ lang }: P) {
       <Sec id="cat" title={pick(lang, 'Cât costă și cât durează', 'Сколько стоит и сколько ждать')}>
         <Facts items={[
           [pick(lang, 'Preț', 'Цена'), pick(lang, 'La telefon, în funcție de decor', 'По телефону, зависит от декора')],
-          [pick(lang, 'Reper, fără decor', 'Ориентир, без декора'), pick(lang, `de la ${x.lei(plainMin(0.5))} la 500 g, ${x.lei(plainMin(1))} la 1 kg, ${x.lei(plainMin(2))} la 2 kg`, `от ${x.lei(plainMin(0.5))} за 500 г, ${x.lei(plainMin(1))} за 1 кг, ${x.lei(plainMin(2))} за 2 кг`)],
+          [pick(lang, 'Reper, fără decor', 'Ориентир, без декора'), pick(lang, `${KG_MIN}–${x.lei(KG_MAX)} kilogramul: de la ${x.lei(plainMin(0.5))} la 500 g, ${x.lei(plainMin(MID_W))} la ${x.kg(MID_W)}, ${x.lei(plainMin(2))} la 2 kg`, `${KG_MIN}–${x.lei(KG_MAX)} за килограмм: от ${x.lei(plainMin(0.5))} за 500 г, ${x.lei(plainMin(MID_W))} за ${x.kg(MID_W)}, ${x.lei(plainMin(2))} за 2 кг`)],
           [pick(lang, 'Timp', 'Срок'), pick(lang, `Cel puțin ${zile(lang, REQUEST_LEAD)}`, `Минимум ${zile(lang, REQUEST_LEAD)}`)],
           [pick(lang, 'Livrare', 'Доставка'), pick(lang, `${x.city} în Chișinău, ${x.suburb} în suburbii, gratuită de la ${x.free}`, `${x.city} по Кишинёву, ${x.suburb} в пригороды, от ${x.free} бесплатно`)],
         ]} />
@@ -131,7 +133,7 @@ export function PozaView({ lang }: P) {
 /* ---------- cât tort ---------- */
 export const cateMeta = meta('cate-kg', 'negru-auriu')
 export function CateView({ lang }: P) {
-  const h = head(lang, 'cate-kg'), t = trail(lang, 'cate-kg'), x = L(lang), items = qa(lang, ['invitati', 'portii', 'pret-1', 'pret-2', 'mare'])
+  const h = head(lang, 'cate-kg'), t = trail(lang, 'cate-kg'), x = L(lang), items = qa(lang, ['invitati', 'portii', 'pret-17', 'pret-2', 'mare'])
   const people = [4, 6, 8, 10, 12, 15, 18, 20, 25, 29]
   /** 10 copii câte 100 g și 6 adulți câte o porție întreagă */
   const mixed = WEIGHTS.find((w) => w * 1000 >= 10 * 100 + 6 * PORTION_G) ?? MAX_W
@@ -162,7 +164,7 @@ export function MesajeView({ lang }: P) {
     <main id="continut">
       <PageHead lang={lang} head={h} trail={t} cake="bento-mesaj" cut="coboara"><BtnLink href="/torturi/bento">{pick(lang, 'Vezi bento torturile', 'Смотреть бенто-торты')}</BtnLink></PageHead>
       <Sec id="idei" wide title={pick(lang, 'Idei de text', 'Идеи надписей')}><div className={s.msgs}>{messages(lang).map((g) => <div key={g.id}><h3>{g.name}</h3><ul>{g.items.map((m) => <li key={m}>{m}</li>)}</ul></div>)}</div></Sec>
-      <Sec id="sfat" title={pick(lang, 'Ca să se citească bine', 'Чтобы хорошо читалось')}><Paras items={pick(lang, ['Scurt e mai bine: două, trei cuvinte arată cel mai frumos pe un bento de 500 g. Pe un tort de 1 kg sau mai mare încap și două rânduri.', 'Scrie numele exact cum vrei să apară, cu diacritice. Textul se scrie cu cremă, de mână, și e inclus în preț.', 'Vrei un mesaj pe disc sau o cifră? Scrie la „Mențiuni” când lași comanda și îți confirmăm la telefon.'], ['Короче – лучше: два-три слова красивее всего смотрятся на бенто 500 г. На торте от 1 кг помещаются и две строки.', 'Пишите имя точно так, как оно должно выглядеть. Надпись делаем кремом, от руки, она включена в цену.', 'Хотите надпись на подложке или цифру? Напишите в поле «Примечания» при заказе, и мы подтвердим по телефону.'])} /></Sec>
+      <Sec id="sfat" title={pick(lang, 'Ca să se citească bine', 'Чтобы хорошо читалось')}><Paras items={pick(lang, ['Scurt e mai bine: două, trei cuvinte arată cel mai frumos pe un bento de 500 g. Pe un tort de 1,7 kg sau mai mare încap și două rânduri.', 'Scrie numele exact cum vrei să apară, cu diacritice. Textul se scrie cu cremă, de mână, și e inclus în preț.', 'Vrei un mesaj pe disc sau o cifră? Scrie la „Mențiuni” când lași comanda și îți confirmăm la telefon.'], ['Короче – лучше: два-три слова красивее всего смотрятся на бенто 500 г. На торте от 1,7 кг помещаются и две строки.', 'Пишите имя точно так, как оно должно выглядеть. Надпись делаем кремом, от руки, она включена в цену.', 'Хотите надпись на подложке или цифру? Напишите в поле «Примечания» при заказе, и мы подтвердим по телефону.'])} /></Sec>
       <Q lang={lang} items={items} />
       <More lang={lang} ids={['torturi', 'botez', 'preturi', 'intrebari']} />
       <Contact />
@@ -249,7 +251,7 @@ export async function GustView({ lang, params }: P & Id) {
   const t = [...trail(lang, 'gusturi'), { name, path }]
   const with_ = cakes.filter((c) => c.flavours.indexOf(f.id) < 3).slice(0, 4)
   const own_: QA[] = [
-    { id: 'pret-gust', q: pick(lang, `Cât costă un tort ${name}?`, `Сколько стоит торт «${name}»?`), a: pick(lang, `Un tort ${name} costă ${x.lei(plain(f.id, 0.5))} la 500 g, ${x.lei(plain(f.id, 1))} la 1 kg, ${x.lei(plain(f.id, 2))} la 2 kg și ${x.lei(plain(f.id, 3))} la 3 kg, cu textul inclus și fără decor. Decorul se plătește separat: la un tort de 1 kg, de la ${x.lei(decorRange(1)[0])}, după model.`, `Торт «${name}» стоит ${x.lei(plain(f.id, 0.5))} за 500 г, ${x.lei(plain(f.id, 1))} за 1 кг, ${x.lei(plain(f.id, 2))} за 2 кг и ${x.lei(plain(f.id, 3))} за 3 кг, с надписью и без декора. Декор считается отдельно: для торта на 1 кг – от ${x.lei(decorRange(1)[0])}, в зависимости от модели.`) },
+    { id: 'pret-gust', q: pick(lang, `Cât costă un tort ${name}?`, `Сколько стоит торт «${name}»?`), a: pick(lang, `Un tort ${name} costă ${x.lei(kgPrice(f.id))} kilogramul, la orice greutate: ${x.lei(plain(f.id, 0.5))} la 500 g, ${x.lei(plain(f.id, MID_W))} la ${x.kg(MID_W)}, ${x.lei(plain(f.id, 2))} la 2 kg și ${x.lei(plain(f.id, 3))} la 3 kg, cu textul inclus și fără decor. Decorul se plătește separat: la un tort de ${x.kg(MID_W)}, de la ${x.lei(decorRange(MID_W)[0])}, după model.`, `Торт «${name}» стоит ${x.lei(kgPrice(f.id))} за килограмм при любом весе: ${x.lei(plain(f.id, 0.5))} за 500 г, ${x.lei(plain(f.id, MID_W))} за ${x.kg(MID_W)}, ${x.lei(plain(f.id, 2))} за 2 кг и ${x.lei(plain(f.id, 3))} за 3 кг, с надписью и без декора. Декор считается отдельно: для торта на ${x.kg(MID_W)} – от ${x.lei(decorRange(MID_W)[0])}, в зависимости от модели.`) },
     { id: 'ce-are', q: pick(lang, `Ce conține tortul ${name}?`, `Что входит в торт «${name}»?`), a: pick(lang, `${tr(lang, f.story)} Ingrediente principale: ${f.ingredients.map((i) => tr(lang, i)).join(', ')}. Alergeni: ${f.allergens.map((a) => tr(lang, a)).join(', ')}.`, `${tr(lang, f.story)} Основные ингредиенты: ${f.ingredients.map((i) => tr(lang, i)).join(', ')}. Аллергены: ${f.allergens.map((a) => tr(lang, a)).join(', ')}.`) },
   ]
   const items = [...own_, ...qa(lang, ['combinatii', 'pastrare', 'termen', 'livrare'])]

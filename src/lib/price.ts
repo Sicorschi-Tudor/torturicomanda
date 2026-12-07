@@ -2,6 +2,7 @@ import { kg, lei } from '@/i18n'
 import { base, decor } from '@/data/preturi'
 import { site } from '@/config/site'
 import { cakeBySlug } from '@/data/torturi'
+import { MAX_WEIGHT } from '@/data/greutati'
 import type { CartItem, Zone } from './types'
 
 /** tortul simplu, cu textul pe el, și decorul din poză, separat */
@@ -19,6 +20,8 @@ export function catalogFrom(slug: string): number {
 
 /** tort simplu, cu text, fără decor */
 export const plain = (id: string, kg: number): number => base[id]?.[kg] ?? 0
+/** lei pe kilogram la un gust, fără decor: e același la orice greutate */
+export const kgPrice = (id: string): number => Math.round(plain(id, MAX_WEIGHT) / MAX_WEIGHT)
 
 export const itemPrice = (i: CartItem): number => catalogPrice(i.slug, i.weight, i.flavour)
 
